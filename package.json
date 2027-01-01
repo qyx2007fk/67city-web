@@ -1,0 +1,13 @@
+{
+  "name": "67city-web-viewer",
+  "version": "7.2.0",
+  "private": true,
+  "type": "module",
+  "description": "67city V7.2 Interactive 3D WebGL Metropolis Explorer",
+  "scripts": {
+    "start": "node serve.mjs"
+  },
+  "dependencies": {
+    "three": "^0.174.0"
+  }
+}

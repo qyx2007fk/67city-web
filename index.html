@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>67city V7.2 · 42km 山海数字都会实时 3D 探索引擎</title>
+  <meta name="description" content="由 Blender 67city V7.2 完整移植的交互式 WebGL2 超级都市数字孪生：核心 CBD 双子塔、4F 国际机场岛、8 大高铁枢纽、4 倍现代扩容城、实时昼夜万家灯火着色器与自由飞行漫游。" />
+  <link rel="stylesheet" href="styles/city67.css" />
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "./vendor/three/build/three.module.js",
+        "three/addons/": "./vendor/three/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <!-- Full-bleed WebGL2 3D Viewport -->
+  <main id="viewport-shell" aria-label="67city V7.2 三维交互视口">
+    <canvas id="city-canvas" tabindex="0" aria-label="67city 3D 城市画布，支持鼠标拖拽旋转与 WASD 自由飞行"></canvas>
+  </main>
+
+  <!-- Cinematic Progressive Loading Curtain -->
+  <div id="loading-overlay" class="loading-overlay" role="status" aria-live="polite">
+    <div class="loading-card">
+      <div class="loading-emblem" aria-hidden="true">67</div>
+      <h1 class="loading-title">67CITY <span class="version-tag">V7.2</span></h1>
+      <p class="loading-sub">42km × 24km 山海数字都会 · WebGL2 实时渲染引擎</p>
+      <div class="loading-bar-wrap">
+        <progress id="boot-progress" class="boot-progress" value="5" max="100"></progress>
+      </div>
+      <p id="loading-status" class="loading-status">正在初始化场景清单与 PBR 共享贴图...</p>
+    </div>
+  </div>
+
+  <!-- Top Bar HUD -->
+  <header id="hud-topbar" class="hud-topbar">
+    <div class="brand-cluster">
+      <div class="brand-badge" aria-hidden="true">67</div>
+      <div class="brand-meta">
+        <div class="brand-title-row">
+          <strong class="brand-name">67CITY</strong>
+          <span class="pill-tag">V7.2 实时版</span>
+          <span id="stream-badge" class="pill-status" aria-live="polite">加载中…</span>
+        </div>
+        <p class="brand-stats" id="stats-line">准备流式载入全城模块 · 58,000 生态树 · 2,268 扩容街区</p>
+      </div>
+    </div>
+
+    <div class="topbar-actions" role="toolbar" aria-label="昼夜与漫游快捷控制">
+      <!-- Time of Day Segmented Buttons -->
+      <div class="seg-group" role="group" aria-label="昼夜预设">
+        <button type="button" class="seg-btn is-active" data-time-preset="0.0">白昼</button>
+        <button type="button" class="seg-btn" data-time-preset="0.26">黄金时刻</button>
+        <button type="button" class="seg-btn" data-time-preset="0.62">蓝调黄昏</button>
+        <button type="button" class="seg-btn" data-time-preset="1.0">万家灯火</button>
+      </div>
+
+      <!-- Navigation Mode Toggle -->
+      <div class="seg-group" role="group" aria-label="视角操控模式">
+        <button type="button" id="btn-mode-orbit" class="seg-btn is-active" aria-pressed="true">轨道俯瞰</button>
+        <button type="button" id="btn-mode-fly" class="seg-btn" aria-pressed="false">自由飞行</button>
+      </div>
+
+      <button type="button" id="btn-tour" class="icon-btn" aria-pressed="false">
+        <span aria-hidden="true">▶</span> 自动巡航
+      </button>
+      <button type="button" id="btn-toggle-hud" class="icon-btn" aria-pressed="false" aria-label="隐藏或显示界面">
+        纯净视图
+      </button>
+      <button type="button" id="btn-open-help" class="icon-btn" aria-label="操作说明与快捷键">
+        ?
+      </button>
+    </div>
+  </header>
+
+  <!-- Floating Restore HUD Button (shown only when HUD is hidden) -->
+  <button type="button" id="btn-restore-hud" class="restore-hud-btn" hidden>
+    恢复控制台 (H)
+  </button>
+
+  <!-- Left Drawer: 22 Official Showcase Viewpoints -->
+  <aside id="drawer-left" class="hud-drawer hud-drawer-left" aria-label="城市地标机位导览">
+    <div class="drawer-header">
+      <h2>地标机位导览 <span class="count-badge" id="vp-count">22</span></h2>
+      <button type="button" class="drawer-collapse-btn" data-collapse="drawer-left" aria-label="折叠左侧导览面板">−</button>
+    </div>
+    <nav class="vp-filter-bar" id="vp-category-bar" aria-label="机位分类筛选"></nav>
+    <ul class="vp-list" id="vp-list"></ul>
+  </aside>
+
+  <!-- Right Drawer: Layers, Atmosphere & Render Settings -->
+  <aside id="drawer-right" class="hud-drawer hud-drawer-right" aria-label="图层与画面控制">
+    <div class="drawer-header">
+      <h2>图层与光影控制</h2>
+      <button type="button" class="drawer-collapse-btn" data-collapse="drawer-right" aria-label="折叠右侧控制面板">−</button>
+    </div>
+
+    <div class="drawer-body">
+      <!-- Render Modes (Matching Blender V7.2 Controller) -->
+      <section class="panel-section" aria-label="Blender 渲染模式">
+        <h3 class="section-label">视图模式</h3>
+        <div class="mode-grid">
+          <button type="button" class="mode-chip is-active" data-render-mode="AERIAL">航拍总览</button>
+          <button type="button" class="mode-chip" data-render-mode="STREET_MALL">商业室内</button>
+          <button type="button" class="mode-chip" data-render-mode="PLANNING">地下轨交透视</button>
+        </div>
+      </section>
+
+      <!-- Minecraft-Style Render Distance & Real-Time Shadows -->
+      <details class="panel-details" open>
+        <summary>渲染距离 (MC 区块) 与阴影</summary>
+        <div class="details-inner">
+          <div class="control-row">
+            <div class="control-label-row">
+              <label for="slider-lod">渲染距离</label>
+              <output id="val-lod" for="slider-lod">8 区块 · 8km</output>
+            </div>
+            <input type="range" id="slider-lod" min="2" max="32" step="1" value="8" aria-valuetext="8个区块，8公里" />
+          </div>
+
+          <div class="mode-grid-4 mode-grid-spaced" role="group" aria-label="渲染距离快捷档位">
+            <button type="button" class="mode-chip" data-rd-preset="3">极近 3</button>
+            <button type="button" class="mode-chip is-active" data-rd-preset="8">标准 8</button>
+            <button type="button" class="mode-chip" data-rd-preset="16">远景 16</button>
+            <button type="button" class="mode-chip" data-rd-preset="32">史诗 32</button>
+          </div>
+
+          <div class="toggle-inline-row mode-grid-spaced">
+            <label class="check-pill">
+              <input type="checkbox" id="chk-chunk-grid" />
+              <span>区块边界 (G)</span>
+            </label>
+            <label class="check-pill">
+              <input type="checkbox" id="chk-auto-rd" checked />
+              <span>全景自动扩距</span>
+            </label>
+          </div>
+
+          <h4 class="section-label">实时阴影品质</h4>
+          <div class="mode-grid mode-grid-spaced">
+            <button type="button" class="mode-chip" data-shadow="0">关闭</button>
+            <button type="button" class="mode-chip" data-shadow="1024">标准 1K</button>
+            <button type="button" class="mode-chip is-active" data-shadow="2048">高清 2K</button>
+          </div>
+
+          <h4 class="section-label">渲染分辨率</h4>
+          <div class="mode-grid">
+            <button type="button" class="mode-chip" data-dpr="1">流畅 1x</button>
+            <button type="button" class="mode-chip is-active" data-dpr="1.5">高清 1.5x</button>
+            <button type="button" class="mode-chip" data-dpr="2">极致 2x</button>
+          </div>
+          <p class="perf-note" id="perf-detail">区块: — · Draw Calls: — · Tris: —</p>
+        </div>
+      </details>
+
+      <!-- Atmosphere Sliders -->
+      <details class="panel-details" open>
+        <summary>昼夜光影与氛围</summary>
+        <div class="details-inner">
+          <div class="control-row">
+            <div class="control-label-row">
+              <label for="slider-night">昼夜融合 (万家灯火)</label>
+              <output id="val-night" for="slider-night">日间 0%</output>
+            </div>
+            <input type="range" id="slider-night" min="0" max="1" step="0.01" value="0" aria-valuetext="日间 0%" />
+          </div>
+
+          <div class="control-row">
+            <div class="control-label-row">
+              <label for="slider-sun">太阳方位角 (实时扫影)</label>
+              <output id="val-sun" for="slider-sun">48°</output>
+            </div>
+            <input type="range" id="slider-sun" min="0" max="360" step="1" value="48" aria-valuetext="48度" />
+          </div>
+
+          <div class="control-row">
+            <div class="control-label-row">
+              <label for="slider-sunelev">太阳高度偏移</label>
+              <output id="val-sunelev" for="slider-sunelev">+0°</output>
+            </div>
+            <input type="range" id="slider-sunelev" min="-20" max="35" step="1" value="0" aria-valuetext="0度" />
+          </div>
+
+          <div class="control-row">
+            <div class="control-label-row">
+              <label for="slider-bloom">夜景泛光 (Bloom)</label>
+              <output id="val-bloom" for="slider-bloom">0.36</output>
+            </div>
+            <input type="range" id="slider-bloom" min="0" max="1.5" step="0.05" value="0.36" aria-valuetext="0.36" />
+          </div>
+
+          <div class="control-row">
+            <div class="control-label-row">
+              <label for="slider-flyspeed">飞行巡航速度</label>
+              <output id="val-flyspeed" for="slider-flyspeed">450 m/s</output>
+            </div>
+            <input type="range" id="slider-flyspeed" min="40" max="2400" step="20" value="450" aria-valuetext="450米每秒" />
+          </div>
+
+          <div class="toggle-inline-row">
+            <label class="check-pill">
+              <input type="checkbox" id="chk-fog" checked />
+              <span>视距边缘雾</span>
+            </label>
+            <label class="check-pill">
+              <input type="checkbox" id="chk-bloom" checked />
+              <span>HDR 泛光</span>
+            </label>
+          </div>
+        </div>
+      </details>
+
+      <!-- Modular Layers -->
+      <details class="panel-details">
+        <summary>城市模块图层</summary>
+        <div class="details-inner">
+          <ul id="layer-list" class="layer-list"></ul>
+        </div>
+      </details>
+    </div>
+  </aside>
+
+  <!-- Bottom Telemetry & Control Hint Bar -->
+  <footer id="hud-bottom" class="hud-bottom">
+    <div class="telemetry-item">
+      <span class="tele-key">坐标</span>
+      <span class="tele-val" id="tele-coords">X 0 · Y 0 · H 175m</span>
+    </div>
+    <div class="telemetry-sep" aria-hidden="true"></div>
+    <div class="telemetry-item">
+      <span class="tele-key">当前焦点</span>
+      <span class="tele-val" id="tele-focus">67双子塔 · 黄金日景</span>
+    </div>
+    <div class="telemetry-sep" aria-hidden="true"></div>
+    <div class="telemetry-item telemetry-hint" id="tele-hint">
+      左键旋转 · 右键平移 · 滚轮缩放 · 双击建筑聚焦 · 按 F 切换飞行
+    </div>
+    <div class="telemetry-sep" aria-hidden="true"></div>
+    <div class="telemetry-item">
+      <span class="tele-val fps-val" id="tele-fps">-- FPS</span>
+    </div>
+  </footer>
+
+  <!-- Native Accessible Help Dialog -->
+  <dialog id="help-dialog" class="help-dialog" closedby="any" aria-labelledby="help-dialog-title">
+    <div class="dialog-head">
+      <h2 id="help-dialog-title">67city V7.2 网页 3D 操作指南</h2>
+      <form method="dialog">
+        <button type="submit" class="dialog-close-btn" aria-label="关闭弹窗">✕</button>
+      </form>
+    </div>
+    <div class="dialog-content">
+      <dl class="shortcut-list">
+        <dt>轨道俯瞰模式 (默认)</dt>
+        <dd>鼠标左键拖拽旋转，右键拖拽平移，滚轮无极缩放；<strong>双击任意建筑或地面</strong>可平滑飞抵聚焦。</dd>
+        <dt>自由飞行模式 (按 <kbd>F</kbd>)</dt>
+        <dd><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> 前后左右飞行，<kbd>Q</kbd>/<kbd>E</kbd> 垂直升降，按住鼠标左键自由转向，按住 <kbd>Shift</kbd> 3 倍涡轮加速。</dd>
+        <dt>快捷昼夜切换 (按 <kbd>N</kbd>)</dt>
+        <dd>一键在“黄金日景”与“万家灯火夜景”之间平滑过渡，或拖动右侧昼夜滑块体验黄昏蓝调时刻。</dd>
+        <dt>渲染距离与区块网格 (按 <kbd>[</kbd> / <kbd>]</kbd> 或 <kbd>G</kbd>)</dt>
+        <dd>借鉴 Minecraft 区块渲染机制，全城按 1km×1km 自动切分为独立区块，支持 <code>2 ~ 32 区块</code> 实时调节渲染距离并联动地平线雾墙；按 <kbd>G</kbd> 可开关 1km 区块边界与渲染半径环。</dd>
+        <dt>纯净摄影模式 (按 <kbd>H</kbd>)</dt>
+        <dd>隐藏所有 UI 悬浮窗，全屏欣赏 67city V7.2 天际线。</dd>
+        <dt>关于本次移植技术</dt>
+        <dd>从你的本地 <code>67city_V7_2</code> 9 大 Blender 模块（含 4F 机场岛、07 四倍扩容城、08 高铁 8 站）实时导出为 10.97 MB Draco 分块模型，并在 WebGL2 中 1:1 复刻了玻璃幕墙横条灯带、世界坐标防克隆“万家灯火”、分层山海地形与 58,000 棵 GPU 实例化森林。</dd>
+      </dl>
+    </div>
+    <form method="dialog" class="dialog-foot">
+      <button type="submit" class="primary-btn">开始探索 67city</button>
+    </form>
+  </dialog>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,614 @@
+{
+  "name": "67city V7.2",
+  "subtitle": "42km × 24km 超大尺度山海数字都会 · 实时交互引擎",
+  "textures": {
+    "asphalt_02": {
+      "diff": "assets/textures/asphalt_02_diff.jpg",
+      "nor": "assets/textures/asphalt_02_nor.jpg"
+    },
+    "brushed_concrete_03": {
+      "diff": "assets/textures/brushed_concrete_03_diff.jpg",
+      "nor": "assets/textures/brushed_concrete_03_nor.jpg"
+    },
+    "granite_tile_02": {
+      "diff": "assets/textures/granite_tile_02_diff.jpg",
+      "nor": "assets/textures/granite_tile_02_nor.jpg"
+    },
+    "granite_wall": {
+      "diff": "assets/textures/granite_wall_diff.jpg",
+      "nor": "assets/textures/granite_wall_nor.jpg"
+    },
+    "grass_ground": {
+      "diff": "assets/textures/grass_ground_diff.jpg",
+      "nor": "assets/textures/grass_ground_nor.jpg"
+    },
+    "patterned_paving_02": {
+      "diff": "assets/textures/patterned_paving_02_diff.jpg",
+      "nor": "assets/textures/patterned_paving_02_nor.jpg"
+    },
+    "dark_paneled_wood": {
+      "diff": "assets/textures/dark_paneled_wood_diff.jpg",
+      "nor": "assets/textures/dark_paneled_wood_nor.jpg"
+    },
+    "brick_4": {
+      "diff": "assets/textures/brick_4_diff.jpg",
+      "nor": "assets/textures/brick_4_nor.jpg"
+    },
+    "metal_plate": {
+      "diff": "assets/textures/metal_plate_diff.jpg",
+      "nor": "assets/textures/metal_plate_nor.jpg"
+    },
+    "bark_brown_02": {
+      "diff": "assets/textures/bark_brown_02_diff.jpg",
+      "nor": "assets/textures/bark_brown_02_nor.jpg"
+    }
+  },
+  "models": {
+    "01_terrain_water": {
+      "url": "assets/models/01_terrain_water.glb",
+      "bytes": 341600,
+      "label": "山海地形与深蓝海洋",
+      "group": "env",
+      "priority": 1,
+      "defaultVisible": true
+    },
+    "01_infra_roads": {
+      "url": "assets/models/01_infra_roads.glb",
+      "bytes": 1625444,
+      "label": "四环路网·跨海大桥·高架轨交",
+      "group": "infra",
+      "priority": 2,
+      "defaultVisible": true
+    },
+    "01_metro_ug": {
+      "url": "assets/models/01_metro_ug.glb",
+      "bytes": 7536,
+      "label": "地下14线地铁规划管网",
+      "group": "metro_ug",
+      "priority": 9,
+      "defaultVisible": false
+    },
+    "02_cbd_hero": {
+      "url": "assets/models/02_cbd_hero.glb",
+      "bytes": 1406236,
+      "label": "核心CBD·67双子塔·十大超级地标",
+      "group": "cbd",
+      "priority": 1,
+      "defaultVisible": true
+    },
+    "03_malls_ext": {
+      "url": "assets/models/03_malls_ext.glb",
+      "bytes": 561956,
+      "label": "超级商业综合体与沿街商铺",
+      "group": "malls",
+      "priority": 3,
+      "defaultVisible": true
+    },
+    "03_malls_int_prk": {
+      "url": "assets/models/03_malls_int_prk.glb",
+      "bytes": 79760,
+      "label": "商场中庭室内与地下车库",
+      "group": "malls_int",
+      "priority": 10,
+      "defaultVisible": false
+    },
+    "04_urban_life": {
+      "url": "assets/models/04_urban_life.glb",
+      "bytes": 1335188,
+      "label": "万家灯火住区·公建与科创园",
+      "group": "urban",
+      "priority": 3,
+      "defaultVisible": true
+    },
+    "05_ports_logistics": {
+      "url": "assets/models/05_ports_logistics.glb",
+      "bytes": 218152,
+      "label": "深水集装箱港·邮轮母港与保税物流",
+      "group": "ports",
+      "priority": 4,
+      "defaultVisible": true
+    },
+    "06_suburbs_parks": {
+      "url": "assets/models/06_suburbs_parks.glb",
+      "bytes": 1811448,
+      "label": "主题乐园·F1赛道·植物园·北山度假村",
+      "group": "suburbs",
+      "priority": 4,
+      "defaultVisible": true
+    },
+    "07_expansion_roads": {
+      "url": "assets/models/07_expansion_roads.glb",
+      "bytes": 343032,
+      "label": "4倍扩容区·五环高速与路网",
+      "group": "expansion",
+      "priority": 5,
+      "defaultVisible": true
+    },
+    "07_expansion_blocks_inst": {
+      "type": "instanced_blocks",
+      "protoUrl": "assets/models/07_expansion_archetypes.glb",
+      "binUrl": "assets/instances/expansion_blocks.bin",
+      "archetypeNames": [
+        "Blk_01_ModernCourtyard_StoneGlass",
+        "Blk_02_TechCampus_Cantilever",
+        "Blk_03_Terracotta_MixedUse",
+        "Blk_04_DenseMidRise_Residence",
+        "Blk_05_BoutiqueArcade_LowRise",
+        "Blk_06_ModernCivic_Cultural",
+        "Blk_07_ModernSchool_Sports",
+        "Blk_08_InnovationLoft_Sawtooth",
+        "Blk_09_GreenTerrace_MidRise",
+        "Blk_10_Medical_Wellness_Hub",
+        "Blk_11_UrbanPocketPark_Plaza",
+        "Blk_12_Waterfront_Promenade",
+        "Blk_13_TOD_HubPlaza_Tower",
+        "Blk_14_TOD_Hotel_Conference",
+        "Blk_15_TOD_TechHQ_Podium",
+        "Blk_16_TOD_TransitMall"
+      ],
+      "count": 2268,
+      "bytes": 213404,
+      "label": "4倍扩容区·2200+现代高密街区",
+      "group": "expansion",
+      "priority": 6,
+      "defaultVisible": true
+    },
+    "08_rail_network": {
+      "url": "assets/models/08_rail_network.glb",
+      "bytes": 897432,
+      "label": "8大现代高铁站与5条城际铁路干线",
+      "group": "rail",
+      "priority": 4,
+      "defaultVisible": true
+    },
+    "08_rail_trains_inst": {
+      "type": "instanced_trains",
+      "protoUrl": "assets/models/08_rail_trains_proto.glb",
+      "jsonUrl": "assets/instances/rail_trains.json",
+      "count": 72,
+      "bytes": 40470,
+      "label": "72列复兴号高铁与货运专列",
+      "group": "rail",
+      "priority": 5,
+      "defaultVisible": true
+    },
+    "07_airport_4f": {
+      "url": "assets/models/07_airport_4f.glb",
+      "bytes": 1181740,
+      "label": "4F国际机场离岸人工岛与东航机队",
+      "group": "airport",
+      "priority": 4,
+      "defaultVisible": true
+    },
+    "01_metro_elevated_inst": {
+      "type": "instanced_trains",
+      "protoUrl": "assets/models/metro_elevated_proto.glb",
+      "jsonUrl": "assets/instances/metro_elevated.json",
+      "count": 315,
+      "bytes": 187644,
+      "label": "53座高架地铁站与50列城铁列车",
+      "group": "infra",
+      "priority": 2,
+      "defaultVisible": true
+    }
+  },
+  "instances": {
+    "trees": {
+      "binUrl": "assets/instances/trees.bin",
+      "count": 58125,
+      "bytes": 1501900,
+      "protoUrl": "assets/models/trees_sapling_proto.glb",
+      "speciesNames": [
+        "SapLOD_01_Oak",
+        "SapLOD_02_LiveOak",
+        "SapLOD_03_Maple",
+        "SapLOD_04_Willow",
+        "SapLOD_05_Cherry"
+      ],
+      "leafFiles": [
+        "assets/textures/leaf_oak.png",
+        "assets/textures/leaf_liveoak.png",
+        "assets/textures/leaf_maple.png",
+        "assets/textures/leaf_willow.png",
+        "assets/textures/leaf_cherry.png"
+      ]
+    },
+    "vehicles": {
+      "binUrl": "assets/instances/vehicles.bin",
+      "count": 2172,
+      "bytes": 74360,
+      "protoUrl": "assets/models/vehicles_proto.glb",
+      "protoNames": [
+        "Veh_Sedan_White",
+        "Veh_Sedan_Silver",
+        "Veh_Sedan_Red",
+        "Veh_SUV_Navy",
+        "Veh_SUV_Slate",
+        "Veh_Sedan_Gold"
+      ]
+    }
+  },
+  "viewpoints": [
+    {
+      "id": "cbd_twintowers",
+      "title": "67双子塔 · 黄金日景",
+      "category": "核心CBD",
+      "position": [
+        -235.0,
+        175.0,
+        1180.0
+      ],
+      "target": [
+        10.0,
+        215.0,
+        310.0
+      ],
+      "nightFactor": 0.0,
+      "mode": "AERIAL"
+    },
+    {
+      "id": "cbd_night",
+      "title": "67双子塔 · 万家灯火夜景",
+      "category": "核心CBD",
+      "position": [
+        -235.0,
+        175.0,
+        1180.0
+      ],
+      "target": [
+        10.0,
+        215.0,
+        310.0
+      ],
+      "nightFactor": 1.0,
+      "mode": "AERIAL"
+    },
+    {
+      "id": "full_day",
+      "title": "24km 超级都市全景 · 日落",
+      "category": "全景鸟瞰",
+      "position": [
+        -1350.0,
+        4650.0,
+        9600.0
+      ],
+      "target": [
+        150.0,
+        80.0,
+        -250.0
+      ],
+      "nightFactor": 0.22,
+      "mode": "AERIAL"
+    },
+    {
+      "id": "full_night",
+      "title": "24km 超级都市全景 · 夜星河",
+      "category": "全景鸟瞰",
+      "position": [
+        -1350.0,
+        4650.0,
+        9600.0
+      ],
+      "target": [
+        150.0,
+        80.0,
+        -250.0
+      ],
+      "nightFactor": 1.0,
+      "mode": "AERIAL"
+    },
+    {
+      "id": "bayfront_skyline",
+      "title": "西南滨海天际线 · 天穹方舟",
+      "category": "滨海地标",
+      "position": [
+        -3650.0,
+        920.0,
+        3150.0
+      ],
+      "target": [
+        -350.0,
+        140.0,
+        250.0
+      ],
+      "nightFactor": 0.15,
+      "mode": "AERIAL"
+    },
+    {
+      "id": "bayfront_night",
+      "title": "67之眼摩天轮 · 蓝调夜景",
+      "category": "滨海地标",
+      "position": [
+        -2480.0,
+        385.0,
+        1720.0
+      ],
+      "target": [
+        -420.0,
+        110.0,
+        -180.0
+      ],
+      "nightFactor": 0.92,
+      "mode": "AERIAL"
+    },
+    {
+      "id": "central_axis",
+      "title": "中轴福来广场 · 670m天穹塔",
+      "category": "核心CBD",
+      "position": [
+        260.0,
+        145.0,
+        115.0
+      ],
+      "target": [
+        0.0,
+        235.0,
+        -760.0
+      ],
+      "nightFactor": 0.0,
+      "mode": "AERIAL"
+    },
+    {
+      "id": "east_bay",
+      "title": "东湾大剧院 · 云帆电视塔",
+      "category": "滨海地标",
+      "position": [
+        1050.0,
+        460.0,
+        2450.0
+      ],
+      "target": [
+        2450.0,
+        120.0,
+        1150.0
+      ],
+      "nightFactor": 0.0,
+      "mode": "AERIAL"
+    },
+    {
+      "id": "scitech",
+      "title": "67科创中心 · 空中连廊",
+      "category": "核心CBD",
+      "position": [
+        -1580.0,
+        260.0,
+        1080.0
+      ],
+      "target": [
+        -2280.0,
+        95.0,
+        440.0
+      ],
+      "nightFactor": 0.0,
+      "mode": "AERIAL"
+    },
+    {
+      "id": "airport_4f",
+      "title": "4F国际机场离岸人工岛",
+      "category": "海陆空枢纽",
+      "position": [
+        4180.0,
+        920.0,
+        3950.0
+      ],
+      "target": [
+        5620.0,
+        35.0,
+        2180.0
+      ],
+      "nightFactor": 0.0,
+      "mode": "AERIAL"
+    },
+    {
+      "id": "sea_bridge",
+      "title": "世纪跨海大桥 · 翡翠群岛",
+      "category": "海陆空枢纽",
+      "position": [
+        -2800.0,
+        780.0,
+        5650.0
+      ],
+      "target": [
+        -2100.0,
+        45.0,
+        2600.0
+      ],
+      "nightFactor": 0.2,
+      "mode": "AERIAL"
+    },
+    {
+      "id": "interchange",
+      "title": "高架轨交枢纽 · 四叶草立交",
+      "category": "海陆空枢纽",
+      "position": [
+        1735.0,
+        62.0,
+        138.0
+      ],
+      "target": [
+        1440.0,
+        14.0,
+        -88.0
+      ],
+      "nightFactor": 0.0,
+      "mode": "AERIAL"
+    },
+    {
+      "id": "botanical_day",
+      "title": "超级植物园 · 15棵赛博巨树",
+      "category": "生态乐园",
+      "position": [
+        3180.0,
+        260.0,
+        1580.0
+      ],
+      "target": [
+        3820.0,
+        32.0,
+        960.0
+      ],
+      "nightFactor": 0.0,
+      "mode": "AERIAL"
+    },
+    {
+      "id": "botanical_night",
+      "title": "超级植物园 · 赛博荧光之夜",
+      "category": "生态乐园",
+      "position": [
+        3240.0,
+        225.0,
+        1520.0
+      ],
+      "target": [
+        3780.0,
+        28.0,
+        960.0
+      ],
+      "nightFactor": 1.0,
+      "mode": "AERIAL"
+    },
+    {
+      "id": "deepwater_port",
+      "title": "深水集装箱港 · 邮轮母港",
+      "category": "海陆空枢纽",
+      "position": [
+        -6400.0,
+        780.0,
+        3450.0
+      ],
+      "target": [
+        -8850.0,
+        30.0,
+        1650.0
+      ],
+      "nightFactor": 0.0,
+      "mode": "AERIAL"
+    },
+    {
+      "id": "fantasy_castle",
+      "title": "奇幻王国 · 哥特城堡与镜湖",
+      "category": "生态乐园",
+      "position": [
+        7780.0,
+        250.5,
+        -920.0
+      ],
+      "target": [
+        8400.0,
+        33.5,
+        -1620.0
+      ],
+      "nightFactor": 0.0,
+      "mode": "AERIAL"
+    },
+    {
+      "id": "dino_f1",
+      "title": "恐龙火山过山车 · F1赛道",
+      "category": "生态乐园",
+      "position": [
+        -6320.0,
+        390.5,
+        -1780.0
+      ],
+      "target": [
+        -7320.0,
+        35.5,
+        -2780.0
+      ],
+      "nightFactor": 0.0,
+      "mode": "AERIAL"
+    },
+    {
+      "id": "cloudcliff",
+      "title": "北山云崖天际度假村",
+      "category": "山野秘境",
+      "position": [
+        980.0,
+        375.399,
+        -3780.0
+      ],
+      "target": [
+        540.0,
+        268.399,
+        -4220.0
+      ],
+      "nightFactor": 0.15,
+      "mode": "AERIAL"
+    },
+    {
+      "id": "st01_north",
+      "title": "67北站 · 超级高铁枢纽",
+      "category": "高铁扩容",
+      "position": [
+        -680.0,
+        260.0,
+        -1850.0
+      ],
+      "target": [
+        0.0,
+        45.0,
+        -2550.0
+      ],
+      "nightFactor": 0.0,
+      "mode": "AERIAL"
+    },
+    {
+      "id": "st04_newnorth",
+      "title": "67新北城 · 十字太阳枢纽",
+      "category": "高铁扩容",
+      "position": [
+        -850.0,
+        357.051,
+        -7500.0
+      ],
+      "target": [
+        0.0,
+        52.051,
+        -8600.0
+      ],
+      "nightFactor": 0.1,
+      "mode": "AERIAL"
+    },
+    {
+      "id": "east_expansion",
+      "title": "东湾4倍扩容现代新城",
+      "category": "高铁扩容",
+      "position": [
+        8400.0,
+        850.0,
+        2400.0
+      ],
+      "target": [
+        10800.0,
+        30.0,
+        -1200.0
+      ],
+      "nightFactor": 0.0,
+      "mode": "AERIAL"
+    },
+    {
+      "id": "east_night_galaxy",
+      "title": "东望都会星河 · 全城夜景",
+      "category": "全景鸟瞰",
+      "position": [
+        4450.0,
+        960.0,
+        2350.0
+      ],
+      "target": [
+        350.0,
+        130.0,
+        150.0
+      ],
+      "nightFactor": 1.0,
+      "mode": "AERIAL"
+    }
+  ],
+  "leafTextures": {
+    "leaf_oak.png": "assets/textures/leaf_oak.png",
+    "leaf_liveoak.png": "assets/textures/leaf_liveoak.png",
+    "leaf_maple.png": "assets/textures/leaf_maple.png",
+    "leaf_willow.png": "assets/textures/leaf_willow.png",
+    "leaf_cherry.png": "assets/textures/leaf_cherry.png"
+  }
+}
