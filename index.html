@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>67city V7.2 · 42km 山海数字都会实时 3D 探索引擎</title>
-  <meta name="description" content="由 Blender 67city V7.2 完整移植的交互式 WebGL2 超级都市数字孪生：核心 CBD 双子塔、4F 国际机场岛、8 大高铁枢纽、4 倍现代扩容城、实时昼夜万家灯火着色器与自由飞行漫游。" />
+  <title>67city V7.4 · 42km 有机山海数字都会实时 3D 探索引擎</title>
+  <meta name="description" content="由 Blender 67city V7.4 完整移植的交互式 WebGL2 超级都市数字孪生：核心 CBD 双子塔、4F 国际机场岛、8 大高铁枢纽、山巅天文台、31km 生态北河与 20 大新城地标。" />
   <link rel="stylesheet" href="styles/city67.css" />
   <script type="importmap">
     {
@@ -25,7 +25,7 @@
   <div id="loading-overlay" class="loading-overlay" role="status" aria-live="polite">
     <div class="loading-card">
       <div class="loading-emblem" aria-hidden="true">67</div>
-      <h1 class="loading-title">67CITY <span class="version-tag">V7.2</span></h1>
+      <h1 class="loading-title">67CITY <span class="version-tag">V7.4</span></h1>
       <p class="loading-sub">42km × 24km 山海数字都会 · WebGL2 实时渲染引擎</p>
       <div class="loading-bar-wrap">
         <progress id="boot-progress" class="boot-progress" value="5" max="100"></progress>
@@ -41,10 +41,10 @@
       <div class="brand-meta">
         <div class="brand-title-row">
           <strong class="brand-name">67CITY</strong>
-          <span class="pill-tag">V7.2 实时版</span>
+          <span class="pill-tag">V7.4 实时版</span>
           <span id="stream-badge" class="pill-status" aria-live="polite">加载中…</span>
         </div>
-        <p class="brand-stats" id="stats-line">准备流式载入全城模块 · 58,000 生态树 · 2,268 扩容街区</p>
+        <p class="brand-stats" id="stats-line">准备流式载入全城 V7.4 模块 · BVH 贴地生态树 · 20 大新城地标</p>
       </div>
     </div>
 
@@ -83,7 +83,7 @@
   <!-- Left Drawer: 22 Official Showcase Viewpoints -->
   <aside id="drawer-left" class="hud-drawer hud-drawer-left" aria-label="城市地标机位导览">
     <div class="drawer-header">
-      <h2>地标机位导览 <span class="count-badge" id="vp-count">22</span></h2>
+      <h2>地标机位导览 <span class="count-badge" id="vp-count">27</span></h2>
       <button type="button" class="drawer-collapse-btn" data-collapse="drawer-left" aria-label="折叠左侧导览面板">−</button>
     </div>
     <nav class="vp-filter-bar" id="vp-category-bar" aria-label="机位分类筛选"></nav>
@@ -246,7 +246,7 @@
   <!-- Native Accessible Help Dialog -->
   <dialog id="help-dialog" class="help-dialog" closedby="any" aria-labelledby="help-dialog-title">
     <div class="dialog-head">
-      <h2 id="help-dialog-title">67city V7.2 网页 3D 操作指南</h2>
+      <h2 id="help-dialog-title">67city V7.4 网页 3D 操作指南</h2>
       <form method="dialog">
         <button type="submit" class="dialog-close-btn" aria-label="关闭弹窗">✕</button>
       </form>
@@ -264,7 +264,7 @@
         <dt>纯净摄影模式 (按 <kbd>H</kbd>)</dt>
         <dd>隐藏所有 UI 悬浮窗，全屏欣赏 67city V7.2 天际线。</dd>
         <dt>关于本次移植技术</dt>
-        <dd>从你的本地 <code>67city_V7_2</code> 9 大 Blender 模块（含 4F 机场岛、07 四倍扩容城、08 高铁 8 站）实时导出为 10.97 MB Draco 分块模型，并在 WebGL2 中 1:1 复刻了玻璃幕墙横条灯带、世界坐标防克隆“万家灯火”、分层山海地形与 58,000 棵 GPU 实例化森林。</dd>
+        <dd>从你的本地 <code>67city_V7_2</code> 全 10 大 Blender 模块（含 09 山巅天文台、31km 生态北河、20 大新城地标、4F 机场岛、07 四倍扩容城、08 高铁 8 站）统一导出为 Draco 分块模型，全量树木与路网均经地形 BVH 贴地校准与跨模块防穿模过滤，在 WebGL2 中 1:1 复刻玻璃幕墙横条灯带、万家灯火与真实 Sapling 生态林。</dd>
       </dl>
     </div>
     <form method="dialog" class="dialog-foot">

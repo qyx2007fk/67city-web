@@ -1,6 +1,6 @@
 {
-  "name": "67city V7.2",
-  "subtitle": "42km × 24km 超大尺度山海数字都会 · 实时交互引擎",
+  "name": "67city V7.4",
+  "subtitle": "42km × 24km 有机山海超级都会 · 天文台 · 31km生态北河 · 20大新城地标",
   "textures": {
     "asphalt_02": {
       "diff": "assets/textures/asphalt_02_diff.jpg",
@@ -46,7 +46,7 @@
   "models": {
     "01_terrain_water": {
       "url": "assets/models/01_terrain_water.glb",
-      "bytes": 341600,
+      "bytes": 798072,
       "label": "山海地形与深蓝海洋",
       "group": "env",
       "priority": 1,
@@ -54,7 +54,7 @@
     },
     "01_infra_roads": {
       "url": "assets/models/01_infra_roads.glb",
-      "bytes": 1625444,
+      "bytes": 3818392,
       "label": "四环路网·跨海大桥·高架轨交",
       "group": "infra",
       "priority": 2,
@@ -62,7 +62,7 @@
     },
     "01_metro_ug": {
       "url": "assets/models/01_metro_ug.glb",
-      "bytes": 7536,
+      "bytes": 8048,
       "label": "地下14线地铁规划管网",
       "group": "metro_ug",
       "priority": 9,
@@ -70,7 +70,7 @@
     },
     "02_cbd_hero": {
       "url": "assets/models/02_cbd_hero.glb",
-      "bytes": 1406236,
+      "bytes": 2790324,
       "label": "核心CBD·67双子塔·十大超级地标",
       "group": "cbd",
       "priority": 1,
@@ -78,7 +78,7 @@
     },
     "03_malls_ext": {
       "url": "assets/models/03_malls_ext.glb",
-      "bytes": 561956,
+      "bytes": 1435992,
       "label": "超级商业综合体与沿街商铺",
       "group": "malls",
       "priority": 3,
@@ -94,7 +94,7 @@
     },
     "04_urban_life": {
       "url": "assets/models/04_urban_life.glb",
-      "bytes": 1335188,
+      "bytes": 2824052,
       "label": "万家灯火住区·公建与科创园",
       "group": "urban",
       "priority": 3,
@@ -102,7 +102,7 @@
     },
     "05_ports_logistics": {
       "url": "assets/models/05_ports_logistics.glb",
-      "bytes": 218152,
+      "bytes": 400208,
       "label": "深水集装箱港·邮轮母港与保税物流",
       "group": "ports",
       "priority": 4,
@@ -110,7 +110,7 @@
     },
     "06_suburbs_parks": {
       "url": "assets/models/06_suburbs_parks.glb",
-      "bytes": 1811448,
+      "bytes": 3251344,
       "label": "主题乐园·F1赛道·植物园·北山度假村",
       "group": "suburbs",
       "priority": 4,
@@ -118,8 +118,8 @@
     },
     "07_expansion_roads": {
       "url": "assets/models/07_expansion_roads.glb",
-      "bytes": 343032,
-      "label": "4倍扩容区·五环高速与路网",
+      "bytes": 1554524,
+      "label": "4倍扩容区·五环路网与有机山麓别墅",
       "group": "expansion",
       "priority": 5,
       "defaultVisible": true
@@ -129,33 +129,33 @@
       "protoUrl": "assets/models/07_expansion_archetypes.glb",
       "binUrl": "assets/instances/expansion_blocks.bin",
       "archetypeNames": [
-        "Blk_01_ModernCourtyard_StoneGlass",
-        "Blk_02_TechCampus_Cantilever",
-        "Blk_03_Terracotta_MixedUse",
-        "Blk_04_DenseMidRise_Residence",
-        "Blk_05_BoutiqueArcade_LowRise",
+        "Blk_01_ModernCourtyard_Travertine",
+        "Blk_02_TechCampus_GlassSolar",
+        "Blk_03_Terracotta_PitchedQuarter",
+        "Blk_04_SlateStepped_Residence",
+        "Blk_05_TaikooLi_PedestrianArcade",
         "Blk_06_ModernCivic_Cultural",
         "Blk_07_ModernSchool_Sports",
         "Blk_08_InnovationLoft_Sawtooth",
-        "Blk_09_GreenTerrace_MidRise",
+        "Blk_09_BiophilicTerrace_MidRise",
         "Blk_10_Medical_Wellness_Hub",
         "Blk_11_UrbanPocketPark_Plaza",
         "Blk_12_Waterfront_Promenade",
-        "Blk_13_TOD_HubPlaza_Tower",
-        "Blk_14_TOD_Hotel_Conference",
-        "Blk_15_TOD_TechHQ_Podium",
-        "Blk_16_TOD_TransitMall"
+        "Blk_13_TOD_HubPlaza_Towers",
+        "Blk_14_TOD_CurvedHotel",
+        "Blk_15_TOD_TechHQ_Stepped",
+        "Blk_16_TOD_SkylightMall"
       ],
-      "count": 2268,
-      "bytes": 213404,
-      "label": "4倍扩容区·2200+现代高密街区",
+      "count": 1574,
+      "bytes": 291868,
+      "label": "4倍扩容现代新城 (1,574街区·16建筑原型)",
       "group": "expansion",
       "priority": 6,
       "defaultVisible": true
     },
     "08_rail_network": {
       "url": "assets/models/08_rail_network.glb",
-      "bytes": 897432,
+      "bytes": 1694780,
       "label": "8大现代高铁站与5条城际铁路干线",
       "group": "rail",
       "priority": 4,
@@ -165,8 +165,8 @@
       "type": "instanced_trains",
       "protoUrl": "assets/models/08_rail_trains_proto.glb",
       "jsonUrl": "assets/instances/rail_trains.json",
-      "count": 72,
-      "bytes": 40470,
+      "count": 71,
+      "bytes": 57095,
       "label": "72列复兴号高铁与货运专列",
       "group": "rail",
       "priority": 5,
@@ -184,19 +184,27 @@
       "type": "instanced_trains",
       "protoUrl": "assets/models/metro_elevated_proto.glb",
       "jsonUrl": "assets/instances/metro_elevated.json",
-      "count": 315,
-      "bytes": 187644,
+      "count": 310,
+      "bytes": 186944,
       "label": "53座高架地铁站与50列城铁列车",
       "group": "infra",
       "priority": 2,
+      "defaultVisible": true
+    },
+    "09_mountain_scenics": {
+      "url": "assets/models/09_mountain_scenics.glb",
+      "bytes": 431840,
+      "label": "山巅天文台·九层金塔·31km北河与20大新城地标",
+      "group": "scenics",
+      "priority": 3,
       "defaultVisible": true
     }
   },
   "instances": {
     "trees": {
       "binUrl": "assets/instances/trees.bin",
-      "count": 58125,
-      "bytes": 1501900,
+      "count": 66082,
+      "bytes": 1692868,
       "protoUrl": "assets/models/trees_sapling_proto.glb",
       "speciesNames": [
         "SapLOD_01_Oak",
@@ -524,12 +532,12 @@
       "category": "山野秘境",
       "position": [
         980.0,
-        375.399,
+        375.019,
         -3780.0
       ],
       "target": [
         540.0,
-        268.399,
+        268.019,
         -4220.0
       ],
       "nightFactor": 0.15,
@@ -558,12 +566,12 @@
       "category": "高铁扩容",
       "position": [
         -850.0,
-        357.051,
+        357.231,
         -7500.0
       ],
       "target": [
         0.0,
-        52.051,
+        52.231,
         -8600.0
       ],
       "nightFactor": 0.1,
@@ -601,6 +609,91 @@
         150.0
       ],
       "nightFactor": 1.0,
+      "mode": "AERIAL"
+    },
+    {
+      "id": "v74_observatory",
+      "title": "67国家高山天文台 · 射电望远镜",
+      "category": "山野秘境",
+      "position": [
+        -1410.0,
+        489.74,
+        -4790.0
+      ],
+      "target": [
+        -1060.0,
+        398.74,
+        -5110.0
+      ],
+      "nightFactor": 0.0,
+      "mode": "AERIAL"
+    },
+    {
+      "id": "v74_pagoda",
+      "title": "北山禅寺九层金塔 · 山麓别墅",
+      "category": "山野秘境",
+      "position": [
+        -4780.0,
+        443.547,
+        -3720.0
+      ],
+      "target": [
+        -4150.0,
+        286.547,
+        -4280.0
+      ],
+      "nightFactor": 0.12,
+      "mode": "AERIAL"
+    },
+    {
+      "id": "v74_north_river",
+      "title": "北新城生态河 · 大湖公园与体育场",
+      "category": "高铁扩容",
+      "position": [
+        950.0,
+        502.231,
+        -6920.0
+      ],
+      "target": [
+        220.0,
+        49.231,
+        -8820.0
+      ],
+      "nightFactor": 0.0,
+      "mode": "AERIAL"
+    },
+    {
+      "id": "v74_west_tech",
+      "title": "西新城中央湖 · 320m科技圆环",
+      "category": "高铁扩容",
+      "position": [
+        -9580.0,
+        450.323,
+        -780.0
+      ],
+      "target": [
+        -11050.0,
+        40.323,
+        -2650.0
+      ],
+      "nightFactor": 0.0,
+      "mode": "AERIAL"
+    },
+    {
+      "id": "v74_east_lagoon",
+      "title": "东新城艺术大湖 · 滨水体育场",
+      "category": "高铁扩容",
+      "position": [
+        9520.0,
+        471.295,
+        -1250.0
+      ],
+      "target": [
+        11450.0,
+        46.295,
+        -3150.0
+      ],
+      "nightFactor": 0.0,
       "mode": "AERIAL"
     }
   ],

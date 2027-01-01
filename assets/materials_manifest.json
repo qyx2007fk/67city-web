@@ -4173,9 +4173,9 @@
     "name": "Mat_M07_BikeLane",
     "type": "simple",
     "baseColor": [
-      0.54,
-      0.22,
-      0.16
+      0.48,
+      0.19,
+      0.14
     ],
     "metallic": 0.0,
     "roughness": 0.68,
@@ -4192,12 +4192,12 @@
     "name": "Mat_M07_RoadMarkWh",
     "type": "simple",
     "baseColor": [
-      0.9,
-      0.9,
-      0.88
+      0.86,
+      0.86,
+      0.84
     ],
     "metallic": 0.0,
-    "roughness": 0.52,
+    "roughness": 0.54,
     "emissiveColor": [
       1.0,
       1.0,
@@ -4474,12 +4474,12 @@
     "name": "Mat_M07_ArchBronze",
     "type": "simple",
     "baseColor": [
-      0.52,
       0.42,
-      0.3
+      0.34,
+      0.24
     ],
     "metallic": 0.82,
-    "roughness": 0.28,
+    "roughness": 0.3,
     "emissiveColor": [
       1.0,
       1.0,
@@ -4493,12 +4493,12 @@
     "name": "Mat_M07_CedarLouver",
     "type": "simple",
     "baseColor": [
-      0.56,
-      0.37,
-      0.21
+      0.48,
+      0.31,
+      0.17
     ],
     "metallic": 0.0,
-    "roughness": 0.52,
+    "roughness": 0.54,
     "emissiveColor": [
       1.0,
       1.0,
@@ -4531,11 +4531,11 @@
     "name": "Mat_M07_SolarArray",
     "type": "simple",
     "baseColor": [
-      0.06,
-      0.14,
-      0.28
+      0.05,
+      0.12,
+      0.24
     ],
-    "metallic": 0.7,
+    "metallic": 0.72,
     "roughness": 0.2,
     "emissiveColor": [
       1.0,
@@ -4588,12 +4588,12 @@
     "name": "Mat_M07_SchoolTrack",
     "type": "simple",
     "baseColor": [
-      0.68,
-      0.18,
-      0.14
+      0.62,
+      0.16,
+      0.13
     ],
     "metallic": 0.0,
-    "roughness": 0.66,
+    "roughness": 0.68,
     "emissiveColor": [
       1.0,
       1.0,
@@ -4607,12 +4607,12 @@
     "name": "Mat_M07_SportsBlue",
     "type": "simple",
     "baseColor": [
-      0.1,
-      0.32,
-      0.64
+      0.09,
+      0.28,
+      0.58
     ],
     "metallic": 0.0,
-    "roughness": 0.6,
+    "roughness": 0.62,
     "emissiveColor": [
       1.0,
       1.0,
@@ -7275,6 +7275,802 @@
     ],
     "dayEmissive": 0.0,
     "nightEmissive": 0.0,
+    "alpha": 1.0
+  },
+  "Mat_M07_ModTravertine": {
+    "name": "Mat_M07_ModTravertine",
+    "type": "wanjia",
+    "baseColor": [
+      0.66,
+      0.62,
+      0.56
+    ],
+    "metallic": 0.0,
+    "roughness": 0.68,
+    "emissiveColor": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "dayEmissive": 0.0,
+    "nightEmissive": 0.0,
+    "alpha": 1.0,
+    "litThresh": 0.69
+  },
+  "Mat_M07_ModTerracotta": {
+    "name": "Mat_M07_ModTerracotta",
+    "type": "wanjia",
+    "baseColor": [
+      0.56,
+      0.33,
+      0.24
+    ],
+    "metallic": 0.0,
+    "roughness": 0.68,
+    "emissiveColor": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "dayEmissive": 0.0,
+    "nightEmissive": 0.0,
+    "alpha": 1.0,
+    "litThresh": 0.54
+  },
+  "Mat_M07_AnthraciteRf": {
+    "name": "Mat_M07_AnthraciteRf",
+    "type": "simple",
+    "baseColor": [
+      0.16,
+      0.18,
+      0.21
+    ],
+    "metallic": 0.0,
+    "roughness": 0.68,
+    "emissiveColor": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "dayEmissive": 0.0,
+    "nightEmissive": 0.0,
+    "alpha": 1.0
+  },
+  "Mat_M07_ModSandstone": {
+    "name": "Mat_M07_ModSandstone",
+    "type": "wanjia",
+    "baseColor": [
+      0.56,
+      0.5,
+      0.43
+    ],
+    "metallic": 0.0,
+    "roughness": 0.68,
+    "emissiveColor": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "dayEmissive": 0.0,
+    "nightEmissive": 0.0,
+    "alpha": 1.0,
+    "litThresh": 0.54
+  },
+  "Mat_M07_ModDeepSlate": {
+    "name": "Mat_M07_ModDeepSlate",
+    "type": "wanjia",
+    "baseColor": [
+      0.34,
+      0.38,
+      0.43
+    ],
+    "metallic": 0.0,
+    "roughness": 0.68,
+    "emissiveColor": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "dayEmissive": 0.0,
+    "nightEmissive": 0.0,
+    "alpha": 1.0,
+    "litThresh": 0.54
+  },
+  "Mat_M07_ModSagePrecast": {
+    "name": "Mat_M07_ModSagePrecast",
+    "type": "wanjia",
+    "baseColor": [
+      0.48,
+      0.52,
+      0.49
+    ],
+    "metallic": 0.0,
+    "roughness": 0.68,
+    "emissiveColor": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "dayEmissive": 0.0,
+    "nightEmissive": 0.0,
+    "alpha": 1.0,
+    "litThresh": 0.54
+  },
+  "Mat_M07_AlumSilver": {
+    "name": "Mat_M07_AlumSilver",
+    "type": "simple",
+    "baseColor": [
+      0.7,
+      0.72,
+      0.75
+    ],
+    "metallic": 0.35,
+    "roughness": 0.32,
+    "emissiveColor": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "dayEmissive": 0.0,
+    "nightEmissive": 0.0,
+    "alpha": 1.0
+  },
+  "Mat_M07_CharcoalTrim": {
+    "name": "Mat_M07_CharcoalTrim",
+    "type": "simple",
+    "baseColor": [
+      0.2,
+      0.22,
+      0.25
+    ],
+    "metallic": 0.65,
+    "roughness": 0.38,
+    "emissiveColor": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "dayEmissive": 0.0,
+    "nightEmissive": 0.0,
+    "alpha": 1.0
+  },
+  "Mat_M07_GravelRoof": {
+    "name": "Mat_M07_GravelRoof",
+    "type": "simple",
+    "baseColor": [
+      0.32,
+      0.33,
+      0.34
+    ],
+    "metallic": 0.0,
+    "roughness": 0.8,
+    "emissiveColor": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "dayEmissive": 0.0,
+    "nightEmissive": 0.0,
+    "alpha": 1.0
+  },
+  "Mat_M07_CafeTeal": {
+    "name": "Mat_M07_CafeTeal",
+    "type": "simple",
+    "baseColor": [
+      0.1,
+      0.52,
+      0.54
+    ],
+    "metallic": 0.0,
+    "roughness": 0.58,
+    "emissiveColor": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "dayEmissive": 0.0,
+    "nightEmissive": 0.0,
+    "alpha": 1.0
+  },
+  "Mat_M07_CafeCoral": {
+    "name": "Mat_M07_CafeCoral",
+    "type": "simple",
+    "baseColor": [
+      0.76,
+      0.3,
+      0.2
+    ],
+    "metallic": 0.0,
+    "roughness": 0.58,
+    "emissiveColor": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "dayEmissive": 0.0,
+    "nightEmissive": 0.0,
+    "alpha": 1.0
+  },
+  "Mat_M07_ParkCrimson": {
+    "name": "Mat_M07_ParkCrimson",
+    "type": "simple",
+    "baseColor": [
+      0.54,
+      0.14,
+      0.22
+    ],
+    "metallic": 0.0,
+    "roughness": 0.78,
+    "emissiveColor": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "dayEmissive": 0.0,
+    "nightEmissive": 0.0,
+    "alpha": 1.0
+  },
+  "Mat_M07_ParkBoxwood": {
+    "name": "Mat_M07_ParkBoxwood",
+    "type": "simple",
+    "baseColor": [
+      0.11,
+      0.34,
+      0.12
+    ],
+    "metallic": 0.0,
+    "roughness": 0.82,
+    "emissiveColor": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "dayEmissive": 0.0,
+    "nightEmissive": 0.0,
+    "alpha": 1.0
+  },
+  "Mat_M09_GraniteWall4K": {
+    "name": "Mat_M09_GraniteWall4K",
+    "type": "pbr_box",
+    "baseColor": [
+      0.56,
+      0.56,
+      0.58
+    ],
+    "metallic": 0.0,
+    "roughness": 0.65,
+    "emissiveColor": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "dayEmissive": 0.0,
+    "nightEmissive": 0.0,
+    "alpha": 1.0,
+    "pbrAsset": "granite_wall",
+    "pbrScale": 0.16
+  },
+  "Mat_M09_PlazaPave4K": {
+    "name": "Mat_M09_PlazaPave4K",
+    "type": "pbr_box",
+    "baseColor": [
+      0.76,
+      0.75,
+      0.72
+    ],
+    "metallic": 0.0,
+    "roughness": 0.55,
+    "emissiveColor": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "dayEmissive": 0.0,
+    "nightEmissive": 0.0,
+    "alpha": 1.0,
+    "pbrAsset": "patterned_paving_02",
+    "pbrScale": 0.2
+  },
+  "Mat_M09_LushPark4K": {
+    "name": "Mat_M09_LushPark4K",
+    "type": "pbr_box",
+    "baseColor": [
+      0.2,
+      0.54,
+      0.18
+    ],
+    "metallic": 0.0,
+    "roughness": 0.83,
+    "emissiveColor": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "dayEmissive": 0.0,
+    "nightEmissive": 0.0,
+    "alpha": 1.0,
+    "pbrAsset": "grass_ground",
+    "pbrScale": 0.08
+  },
+  "Mat_M09_ParkRoad4K": {
+    "name": "Mat_M09_ParkRoad4K",
+    "type": "pbr_box",
+    "baseColor": [
+      0.45,
+      0.47,
+      0.51
+    ],
+    "metallic": 0.0,
+    "roughness": 0.71,
+    "emissiveColor": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "dayEmissive": 0.0,
+    "nightEmissive": 0.0,
+    "alpha": 1.0,
+    "pbrAsset": "asphalt_02",
+    "pbrScale": 0.15
+  },
+  "Mat_M09_ArchWhite": {
+    "name": "Mat_M09_ArchWhite",
+    "type": "simple",
+    "baseColor": [
+      0.92,
+      0.93,
+      0.95
+    ],
+    "metallic": 0.22,
+    "roughness": 0.22,
+    "emissiveColor": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "dayEmissive": 0.0,
+    "nightEmissive": 0.0,
+    "alpha": 1.0
+  },
+  "Mat_M09_ObsSilver": {
+    "name": "Mat_M09_ObsSilver",
+    "type": "simple",
+    "baseColor": [
+      0.84,
+      0.87,
+      0.9
+    ],
+    "metallic": 0.78,
+    "roughness": 0.2,
+    "emissiveColor": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "dayEmissive": 0.0,
+    "nightEmissive": 0.0,
+    "alpha": 1.0
+  },
+  "Mat_M09_DarkSteel": {
+    "name": "Mat_M09_DarkSteel",
+    "type": "simple",
+    "baseColor": [
+      0.2,
+      0.22,
+      0.26
+    ],
+    "metallic": 0.86,
+    "roughness": 0.32,
+    "emissiveColor": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "dayEmissive": 0.0,
+    "nightEmissive": 0.0,
+    "alpha": 1.0
+  },
+  "Mat_M09_ChampBronze": {
+    "name": "Mat_M09_ChampBronze",
+    "type": "simple",
+    "baseColor": [
+      0.68,
+      0.56,
+      0.36
+    ],
+    "metallic": 0.84,
+    "roughness": 0.26,
+    "emissiveColor": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "dayEmissive": 0.0,
+    "nightEmissive": 0.0,
+    "alpha": 1.0
+  },
+  "Mat_M09_BoardwalkWood": {
+    "name": "Mat_M09_BoardwalkWood",
+    "type": "simple",
+    "baseColor": [
+      0.54,
+      0.35,
+      0.19
+    ],
+    "metallic": 0.0,
+    "roughness": 0.55,
+    "emissiveColor": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "dayEmissive": 0.0,
+    "nightEmissive": 0.0,
+    "alpha": 1.0
+  },
+  "Mat_M09_TempleCrimson": {
+    "name": "Mat_M09_TempleCrimson",
+    "type": "simple",
+    "baseColor": [
+      0.68,
+      0.11,
+      0.09
+    ],
+    "metallic": 0.0,
+    "roughness": 0.38,
+    "emissiveColor": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "dayEmissive": 0.0,
+    "nightEmissive": 0.0,
+    "alpha": 1.0
+  },
+  "Mat_M09_PagodaSlate": {
+    "name": "Mat_M09_PagodaSlate",
+    "type": "simple",
+    "baseColor": [
+      0.18,
+      0.2,
+      0.24
+    ],
+    "metallic": 0.0,
+    "roughness": 0.54,
+    "emissiveColor": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "dayEmissive": 0.0,
+    "nightEmissive": 0.0,
+    "alpha": 1.0
+  },
+  "Mat_M09_SpireGold": {
+    "name": "Mat_M09_SpireGold",
+    "type": "simple",
+    "baseColor": [
+      0.9,
+      0.72,
+      0.22
+    ],
+    "metallic": 0.92,
+    "roughness": 0.2,
+    "emissiveColor": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "dayEmissive": 0.0,
+    "nightEmissive": 0.0,
+    "alpha": 1.0
+  },
+  "Mat_M09_HeroCurtainGlass": {
+    "name": "Mat_M09_HeroCurtainGlass",
+    "type": "curtain_glass",
+    "baseColor": [
+      0.12,
+      0.24,
+      0.36
+    ],
+    "metallic": 0.22,
+    "roughness": 0.08,
+    "emissiveColor": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "dayEmissive": 0.0,
+    "nightEmissive": 0.0,
+    "alpha": 1.0,
+    "floorH": 4.2,
+    "seedOff": 353.0
+  },
+  "Mat_M09_ClearGlassDome": {
+    "name": "Mat_M09_ClearGlassDome",
+    "type": "clear_glass",
+    "baseColor": [
+      0.74,
+      0.9,
+      0.98
+    ],
+    "metallic": 0.0,
+    "roughness": 0.04,
+    "emissiveColor": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "dayEmissive": 0.0,
+    "nightEmissive": 0.0,
+    "alpha": 0.3
+  },
+  "Mat_M09_EmeraldRiverWater": {
+    "name": "Mat_M09_EmeraldRiverWater",
+    "type": "simple",
+    "baseColor": [
+      0.02,
+      0.16,
+      0.28
+    ],
+    "metallic": 0.05,
+    "roughness": 0.04,
+    "emissiveColor": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "dayEmissive": 0.0,
+    "nightEmissive": 0.0,
+    "alpha": 1.0
+  },
+  "Mat_M09_HeroWarmGlow": {
+    "name": "Mat_M09_HeroWarmGlow",
+    "type": "daynight_emissive",
+    "baseColor": [
+      0.98,
+      0.9,
+      0.74
+    ],
+    "metallic": 0.0,
+    "roughness": 0.25,
+    "emissiveColor": [
+      1.0,
+      0.82,
+      0.48
+    ],
+    "dayEmissive": 0.35,
+    "nightEmissive": 3.0,
+    "alpha": 1.0
+  },
+  "Mat_M09_ObsCyanGlow": {
+    "name": "Mat_M09_ObsCyanGlow",
+    "type": "daynight_emissive",
+    "baseColor": [
+      0.45,
+      0.86,
+      1.0
+    ],
+    "metallic": 0.0,
+    "roughness": 0.25,
+    "emissiveColor": [
+      0.35,
+      0.85,
+      1.0
+    ],
+    "dayEmissive": 0.5,
+    "nightEmissive": 3.8,
+    "alpha": 1.0
+  },
+  "Mat_M09_FlowerCrimson": {
+    "name": "Mat_M09_FlowerCrimson",
+    "type": "simple",
+    "baseColor": [
+      0.56,
+      0.14,
+      0.22
+    ],
+    "metallic": 0.0,
+    "roughness": 0.78,
+    "emissiveColor": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "dayEmissive": 0.0,
+    "nightEmissive": 0.0,
+    "alpha": 1.0
+  },
+  "Mat_M09_FlowerAmber": {
+    "name": "Mat_M09_FlowerAmber",
+    "type": "simple",
+    "baseColor": [
+      0.68,
+      0.46,
+      0.1
+    ],
+    "metallic": 0.0,
+    "roughness": 0.78,
+    "emissiveColor": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "dayEmissive": 0.0,
+    "nightEmissive": 0.0,
+    "alpha": 1.0
+  },
+  "Mat_M09_BoxwoodHedge": {
+    "name": "Mat_M09_BoxwoodHedge",
+    "type": "simple",
+    "baseColor": [
+      0.11,
+      0.34,
+      0.12
+    ],
+    "metallic": 0.0,
+    "roughness": 0.82,
+    "emissiveColor": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "dayEmissive": 0.0,
+    "nightEmissive": 0.0,
+    "alpha": 1.0
+  },
+  "Mat_M09_TennisBlue": {
+    "name": "Mat_M09_TennisBlue",
+    "type": "simple",
+    "baseColor": [
+      0.1,
+      0.34,
+      0.68
+    ],
+    "metallic": 0.0,
+    "roughness": 0.58,
+    "emissiveColor": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "dayEmissive": 0.0,
+    "nightEmissive": 0.0,
+    "alpha": 1.0
+  },
+  "Mat_M09_BeachSand": {
+    "name": "Mat_M09_BeachSand",
+    "type": "simple",
+    "baseColor": [
+      0.78,
+      0.69,
+      0.5
+    ],
+    "metallic": 0.0,
+    "roughness": 0.88,
+    "emissiveColor": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "dayEmissive": 0.0,
+    "nightEmissive": 0.0,
+    "alpha": 1.0
+  },
+  "Mat_M09_UniRedBrick": {
+    "name": "Mat_M09_UniRedBrick",
+    "type": "simple",
+    "baseColor": [
+      0.56,
+      0.23,
+      0.16
+    ],
+    "metallic": 0.0,
+    "roughness": 0.68,
+    "emissiveColor": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "dayEmissive": 0.0,
+    "nightEmissive": 0.0,
+    "alpha": 1.0
+  },
+  "Mat_M09_StadiumTrack": {
+    "name": "Mat_M09_StadiumTrack",
+    "type": "simple",
+    "baseColor": [
+      0.68,
+      0.17,
+      0.13
+    ],
+    "metallic": 0.0,
+    "roughness": 0.64,
+    "emissiveColor": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "dayEmissive": 0.0,
+    "nightEmissive": 0.0,
+    "alpha": 1.0
+  },
+  "Mat_M09_PitchEmerald": {
+    "name": "Mat_M09_PitchEmerald",
+    "type": "simple",
+    "baseColor": [
+      0.14,
+      0.48,
+      0.14
+    ],
+    "metallic": 0.0,
+    "roughness": 0.78,
+    "emissiveColor": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "dayEmissive": 0.0,
+    "nightEmissive": 0.0,
+    "alpha": 1.0
+  },
+  "Mat_M09_SolarRoof": {
+    "name": "Mat_M09_SolarRoof",
+    "type": "simple",
+    "baseColor": [
+      0.05,
+      0.13,
+      0.26
+    ],
+    "metallic": 0.72,
+    "roughness": 0.18,
+    "emissiveColor": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "dayEmissive": 0.0,
+    "nightEmissive": 0.0,
+    "alpha": 1.0
+  },
+  "Mat_M09_HeroChampGlass": {
+    "name": "Mat_M09_HeroChampGlass",
+    "type": "curtain_glass",
+    "baseColor": [
+      0.28,
+      0.25,
+      0.2
+    ],
+    "metallic": 0.22,
+    "roughness": 0.08,
+    "emissiveColor": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "dayEmissive": 0.0,
+    "nightEmissive": 0.0,
+    "alpha": 1.0,
+    "floorH": 4.2,
+    "seedOff": 389.0
+  },
+  "Mat_M09_WaterCubeCyan": {
+    "name": "Mat_M09_WaterCubeCyan",
+    "type": "daynight_emissive",
+    "baseColor": [
+      0.18,
+      0.68,
+      0.88
+    ],
+    "metallic": 0.0,
+    "roughness": 0.25,
+    "emissiveColor": [
+      0.2,
+      0.78,
+      1.0
+    ],
+    "dayEmissive": 0.25,
+    "nightEmissive": 2.6,
     "alpha": 1.0
   }
 }

@@ -301,7 +301,7 @@ function setLayerVisible(groupKey, visible) {
 function renderLayerChecklist() {
   layerListEl.innerHTML = "";
   const ordered = [
-    "cbd", "env", "infra", "malls", "urban", "ports",
+    "cbd", "env", "infra", "scenics", "malls", "urban", "ports",
     "suburbs", "airport", "expansion", "rail", "trees", "vehicles",
     "malls_int", "metro_ug",
   ];
@@ -415,6 +415,9 @@ const TOUR_IDS = [
   "botanical_day",
   "fantasy_castle",
   "cloudcliff",
+  "v74_observatory",
+  "v74_north_river",
+  "v74_west_tech",
   "st01_north",
   "cbd_night",
   "full_night",
@@ -452,9 +455,9 @@ canvas.addEventListener("dblclick", (ev) => {
   ndc.y = -((ev.clientY - rect.top) / rect.height) * 2 + 1;
   raycaster.setFromCamera(ndc, camera);
 
-  // Intersect primary structural modules (skip sky dome and 58k trees for snappy response)
+  // Intersect primary structural modules (skip sky dome and instanced trees for snappy response)
   const targets = [];
-  for (const key of ["cbd", "env", "infra", "malls", "urban", "ports", "suburbs", "airport", "rail"]) {
+  for (const key of ["cbd", "env", "infra", "scenics", "malls", "urban", "ports", "suburbs", "airport", "rail"]) {
     const entry = layerGroups.get(key);
     if (entry && entry.group.visible) targets.push(entry.group);
   }
@@ -675,7 +678,7 @@ chkBloom.addEventListener("change", () => {
 // =========================================================================
 async function bootCity() {
   try {
-    loadingStatus.textContent = "读取 67city V7.2 场景与材质清单...";
+    loadingStatus.textContent = "读取 67city V7.4 场景与材质清单...";
     const [sceneData, matsData] = await Promise.all([
       fetch("assets/scene_manifest.json").then((r) => r.json()),
       fetch("assets/materials_manifest.json").then((r) => r.json()),
@@ -685,20 +688,25 @@ async function bootCity() {
 
     buildViewpointsUI(sceneManifest.viewpoints || []);
 
+    const treeTotal = sceneManifest.instances?.trees?.count || 66000;
+    const vehTotal = sceneManifest.instances?.vehicles?.count || 2172;
+    const blkTotal = sceneManifest.models?.["07_expansion_blocks_inst"]?.count || 1574;
+
     // Pre-register UI layer groups cleanly
     const layerDefs = [
       ["cbd", "核心 CBD · 67双子塔 · 十大超级地标", true],
-      ["env", "42km 山海地形与深蓝海洋", true],
+      ["env", "42km 有机山海地形与深蓝海洋", true],
       ["infra", "四环高速 · 跨海大桥 · 高架轨交", true],
+      ["scenics", "山巅天文台 · 31km北河 · 20大新城地标", true],
       ["malls", "超级商业综合体与沿街商铺", true],
       ["urban", "万家灯火住区 · 公建与科创园", true],
       ["ports", "深水集装箱港 · 邮轮母港与物流", true],
       ["suburbs", "奇幻王国 · 恐龙F1 · 植物园 · 北山", true],
       ["airport", "4F 国际机场离岸人工岛与机队", true],
-      ["expansion", "4倍扩容现代新城 (2,268街区+五环)", true],
+      ["expansion", `4倍扩容现代新城 (${blkTotal.toLocaleString()}街区+五环)`, true],
       ["rail", "8大高铁枢纽站与72列复兴号", true],
-      ["trees", "58,000 棵全城与北山生态树", true],
-      ["vehicles", "2,172 辆城市车流", true],
+      ["trees", `${treeTotal.toLocaleString()} 棵全城与北山真实生态树`, true],
+      ["vehicles", `${vehTotal.toLocaleString()} 辆真实 3D 城市车流`, true],
       ["malls_int", "商场室内中庭与 B2/B3 车库", false],
       ["metro_ug", "地下 14 线地铁规划管网", false],
     ];
@@ -730,7 +738,7 @@ async function bootCity() {
         : `全城就绪 · 100%`;
       if (doneTasks >= totalTasks) {
         streamBadge.classList.add("is-ready");
-        statsLine.textContent = `42km×24km 全模块已载入 · 58,000 生态树 · 2,268 现代扩容街区 · 72 列车`;
+        statsLine.textContent = `42km×24km V7.4 全模块就绪 · ${treeTotal.toLocaleString()} 贴地生态树 · ${blkTotal.toLocaleString()} 现代街区 · 20大新城地标`;
       } else {
         statsLine.textContent = msg;
       }

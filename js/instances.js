@@ -80,19 +80,22 @@ function collectArchetypePrimitives(root, targetName) {
 
 /**
  * Builds a realistic 3-crossed-card + crown-cap botanical tree proxy (8 tris, full UVs!)
- * Textured with the ACTUAL Blender species leaf PNG so mid-distance forests look 100% lush & leafy!
+ * Textured with the ACTUAL Blender species leaf PNG so mid-distance forests look 100% lush & leafy,
+ * paired with a rooted bark trunk extending -0.50m into slopes so ZERO mid-LOD trees ever float!
  */
 function buildTexturedFoliageCardGeo(height = 9.0, width = 7.2) {
   const geos = [];
   const angles = [0, Math.PI / 3, (2 * Math.PI) / 3];
+  const cardH = height * 0.84;
   for (const ang of angles) {
-    const p = new THREE.PlaneGeometry(width, height * 0.78);
+    const p = new THREE.PlaneGeometry(width, cardH);
     p.rotateY(ang);
-    p.translate(0, height * 0.56, 0);
+    // Spans y = 0.16*height .. 1.00*height, cleanly overlapping the rooted bark trunk!
+    p.translate(0, height * 0.58, 0);
     geos.push(p);
   }
   // Slightly tilted horizontal top canopy card so aerial views never look thin!
-  const top = new THREE.PlaneGeometry(width * 0.92, width * 0.92);
+  const top = new THREE.PlaneGeometry(width * 0.94, width * 0.94);
   top.rotateX(-Math.PI * 0.48);
   top.translate(0, height * 0.72, 0);
   geos.push(top);
@@ -166,12 +169,12 @@ export async function loadInstancedTrees(gltfLoader, treeSpec) {
     });
   });
 
-  // Mid-distance textured botanical leaf-card geometry per species (8 tris each, real PNG leaves!)
+  // Mid-distance textured botanical leaf-card geometry + rooted bark trunk (extending -0.50m underground!)
   const midHeights = [10.6, 10.4, 8.6, 10.0, 7.6];
   const midWidths = [8.2, 8.4, 7.4, 8.6, 6.8];
   const midCardGeos = speciesNames.map((_, i) => buildTexturedFoliageCardGeo(midHeights[i], midWidths[i]));
-  const midTrunkGeo = new THREE.CylinderGeometry(0.24, 0.42, 3.8, 3, 1);
-  midTrunkGeo.translate(0, 1.9, 0);
+  const midTrunkGeo = new THREE.CylinderGeometry(0.28, 0.50, 5.2, 4, 1);
+  midTrunkGeo.translate(0, 2.1, 0); // Spans y = -0.50m .. +4.70m: deeply anchored even on 35-deg alpine slopes!
 
   // Partition all 58,125 trees into 1.2km x 1.2km tiles: optimal balance of tight 3D Sapling near radius & low mid-LOD draw calls!
   const CELL = 1200;
@@ -230,7 +233,8 @@ export async function loadInstancedTrees(gltfLoader, treeSpec) {
           const i = spList[j];
           const o = i * 6;
           const sc = Math.min(2.2, Math.max(0.6, data[o + 3]));
-          dummy.position.set(data[o], data[o + 1], data[o + 2]);
+          // Embed trunk root slightly (-0.12m) so sloped hillside trees never show a pixel of air gap
+          dummy.position.set(data[o], data[o + 1] - 0.12, data[o + 2]);
           dummy.rotation.set(0, data[o + 4], 0);
           dummy.scale.set(sc, sc, sc);
           dummy.updateMatrix();
@@ -283,6 +287,25 @@ export async function loadInstancedTrees(gltfLoader, treeSpec) {
       if (midInst.instanceColor) midInst.instanceColor.needsUpdate = true;
       midGroup.add(midInst);
     }
+
+    // Single shared rooted bark trunk InstancedMesh per tile for ALL Mid-LOD trees (+1 tiny draw call, ZERO floating!)
+    const midTrunkInst = new THREE.InstancedMesh(midTrunkGeo, barkMat, indices.length);
+    midTrunkInst.boundingSphere = tileSphere.clone();
+    midTrunkInst.frustumCulled = true;
+    midTrunkInst.receiveShadow = false;
+    midTrunkInst.castShadow = false;
+    for (let j = 0; j < indices.length; j++) {
+      const i = indices[j];
+      const o = i * 6;
+      const sc = Math.min(2.2, Math.max(0.6, data[o + 3]));
+      dummy.position.set(data[o], data[o + 1], data[o + 2]);
+      dummy.rotation.set(0, data[o + 4], 0);
+      dummy.scale.set(sc, sc, sc);
+      dummy.updateMatrix();
+      midTrunkInst.setMatrixAt(j, dummy.matrix);
+    }
+    midTrunkInst.instanceMatrix.needsUpdate = true;
+    midGroup.add(midTrunkInst);
 
     nearGroup.visible = false;
     midGroup.visible = false;
