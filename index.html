@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>67city V7.4 · 42km 有机山海数字都会实时 3D 探索引擎</title>
   <meta name="description" content="由 Blender 67city V7.4 完整移植的交互式 WebGL2 超级都市数字孪生：核心 CBD 双子塔、4F 国际机场岛、8 大高铁枢纽、山巅天文台、31km 生态北河与 20 大新城地标。" />
-  <link rel="stylesheet" href="styles/city67.css" />
+  <link rel="stylesheet" href="styles/city67.css?v=74e" />
   <script type="importmap">
     {
       "imports": {
@@ -60,6 +60,7 @@
       <!-- Navigation Mode Toggle -->
       <div class="seg-group" role="group" aria-label="视角操控模式">
         <button type="button" id="btn-mode-orbit" class="seg-btn is-active" aria-pressed="true">轨道俯瞰</button>
+        <button type="button" id="btn-mode-walk" class="seg-btn" aria-pressed="false" title="第一人称普通人 CityWalk 漫步 (快捷键 V)">CityWalk</button>
         <button type="button" id="btn-mode-fly" class="seg-btn" aria-pressed="false">自由飞行</button>
       </div>
 
@@ -145,11 +146,17 @@
             <button type="button" class="mode-chip is-active" data-shadow="2048">高清 2K</button>
           </div>
 
-          <h4 class="section-label">渲染分辨率</h4>
-          <div class="mode-grid">
+          <h4 class="section-label">渲染分辨率与稳帧</h4>
+          <div class="mode-grid mode-grid-spaced">
             <button type="button" class="mode-chip" data-dpr="1">流畅 1x</button>
-            <button type="button" class="mode-chip is-active" data-dpr="1.5">高清 1.5x</button>
-            <button type="button" class="mode-chip" data-dpr="2">极致 2x</button>
+            <button type="button" class="mode-chip is-active" data-dpr="1.25">均衡 1.25x</button>
+            <button type="button" class="mode-chip" data-dpr="1.5">高清 1.5x</button>
+          </div>
+          <div class="toggle-inline-row">
+            <label class="check-pill">
+              <input type="checkbox" id="chk-auto-dpr" checked />
+              <span>智能稳帧 (动态分辨率)</span>
+            </label>
           </div>
           <p class="perf-note" id="perf-detail">区块: — · Draw Calls: — · Tris: —</p>
         </div>
@@ -222,6 +229,34 @@
     </div>
   </aside>
 
+  <!-- First-Person CityWalk HUD (Visible only in CityWalk mode) -->
+  <div id="walk-reticle" class="walk-reticle" aria-hidden="true" hidden></div>
+
+  <section id="citywalk-compass" class="citywalk-compass" aria-label="CityWalk 指南针与步数" hidden>
+    <span class="walk-badge">CITYWALK · 1.68m</span>
+    <span class="walk-sep" aria-hidden="true"></span>
+    <span class="walk-metric" id="walk-heading">北 N · 0°</span>
+    <span class="walk-sep" aria-hidden="true"></span>
+    <span class="walk-metric" id="walk-steps">0 步 · 0.00 km</span>
+    <span class="walk-sep" aria-hidden="true"></span>
+    <span class="walk-lock-tip" id="walk-lock-tip">点击画面锁定视角 · ESC 释放</span>
+  </section>
+
+  <section id="citywalk-dock" class="citywalk-dock" aria-label="CityWalk 步行控制与路线" hidden>
+    <div class="walk-controls-row">
+      <div class="seg-group" role="group" aria-label="步行配速" id="walk-pace-group">
+        <button type="button" class="seg-btn" data-walk-pace="0">漫步</button>
+        <button type="button" class="seg-btn is-active" data-walk-pace="1">快走</button>
+        <button type="button" class="seg-btn" data-walk-pace="2">慢跑</button>
+        <button type="button" class="seg-btn" data-walk-pace="3">骑行</button>
+      </div>
+      <button type="button" id="btn-walk-auto" class="icon-btn" aria-pressed="false" title="自动向前漫步 (R)">▶ 自动漫步</button>
+      <button type="button" id="btn-walk-bob" class="icon-btn" aria-pressed="true" title="开关真实步行晃动">步态晃动</button>
+      <button type="button" id="btn-walk-exit" class="icon-btn walk-exit-btn">退出步行</button>
+    </div>
+    <div class="walk-routes" id="walk-routes" role="group" aria-label="精选步行起点"></div>
+  </section>
+
   <!-- Bottom Telemetry & Control Hint Bar -->
   <footer id="hud-bottom" class="hud-bottom">
     <div class="telemetry-item">
@@ -255,6 +290,8 @@
       <dl class="shortcut-list">
         <dt>轨道俯瞰模式 (默认)</dt>
         <dd>鼠标左键拖拽旋转，右键拖拽平移，滚轮无极缩放；<strong>双击任意建筑或地面</strong>可平滑飞抵聚焦。</dd>
+        <dt>第一人称 CityWalk 模式 (按 <kbd>V</kbd>)</dt>
+        <dd>以 <strong>1.68m 真实人眼视角</strong>置身街头漫步：<kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> 行走，<kbd>Shift</kbd> 慢跑，<kbd>Space</kbd> 跳跃，<kbd>C</kbd> 蹲姿低机位拍照，<kbd>R</kbd> 开启自动漫步，滚轮切换漫步/快走/慢跑/骑行，点击画面锁定鼠标自由环顾（<kbd>ESC</kbd> 释放鼠标）。底部提供 8 条精选地标步行路线一键空降。</dd>
         <dt>自由飞行模式 (按 <kbd>F</kbd>)</dt>
         <dd><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> 前后左右飞行，<kbd>Q</kbd>/<kbd>E</kbd> 垂直升降，按住鼠标左键自由转向，按住 <kbd>Shift</kbd> 3 倍涡轮加速。</dd>
         <dt>快捷昼夜切换 (按 <kbd>N</kbd>)</dt>
@@ -272,6 +309,6 @@
     </form>
   </dialog>
 
-  <script type="module" src="js/app.js?v=74c"></script>
+  <script type="module" src="js/app.js?v=74e"></script>
 </body>
 </html>

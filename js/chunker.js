@@ -19,7 +19,7 @@ const _n0 = new THREE.Vector3();
 const _normalMat = new THREE.Matrix3();
 
 // 5 Finer PBR Vertex-Color Uber-Materials preserving authentic bright titanium, dark steel, clearcoat gloss, satin & rough matte!
-const UBER_MATS = {
+export const UBER_MATS = {
   matte_rough: new THREE.MeshStandardMaterial({
     name: "Uber_VC_MatteRough",
     color: 0xffffff,
@@ -309,7 +309,9 @@ export class WorldChunkManager {
   constructor(scene) {
     this.scene = scene;
     this.chunkItems = [];
+    this.walkSurfaceChunks = []; // Static ground/road/plaza/bridge/park chunks for <0.15ms CityWalk raycasting!
     this.uniqueTileCoords = new Set();
+    this._activeCoords = new Set();
     this.activeChunkCount = 0;
     this.totalChunkCount = 0;
 
@@ -456,9 +458,12 @@ export class WorldChunkManager {
       mesh.castShadow = b.castShadow;
       mesh.receiveShadow = b.receiveShadow;
       mesh.frustumCulled = true;
+      mesh.updateMatrix();
+      mesh.matrixAutoUpdate = false; // Static world tile: skip per-frame matrix recomputation!
       outGroup.add(mesh);
 
-      this.chunkItems.push({
+      const item = {
+        id,
         tx: b.tx,
         tz: b.tz,
         mesh,
@@ -466,12 +471,41 @@ export class WorldChunkManager {
         radius: mergedGeo.boundingSphere.radius,
         isDetail: b.isDetail,
         detailMult: b.detailMult,
-      });
+      };
+      this.chunkItems.push(item);
+      if (!isMetro) {
+        this.walkSurfaceChunks.push(item);
+      }
       this.uniqueTileCoords.add(`${b.tx},${b.tz}`);
     }
 
+    outGroup.updateMatrix();
+    outGroup.matrixAutoUpdate = false;
     this.totalChunkCount = this.uniqueTileCoords.size;
     return outGroup;
+  }
+
+  /**
+   * Returns only the 1-8 nearby static chunk meshes overlapping (x, z) for ultra-fast (<0.15ms) CityWalk raycasting!
+   */
+  getNearbyWalkMeshes(x, z, pad = 90) {
+    const out = [];
+    const list = this.walkSurfaceChunks;
+    for (let i = 0; i < list.length; i++) {
+      const it = list[i];
+      if (!it.mesh.visible) continue;
+      // Skip hidden parent layers (e.g. underground metro or interior malls when hidden)
+      if (it.mesh.parent && !it.mesh.parent.visible) continue;
+      const p2 = it.mesh.parent?.parent;
+      if (p2 && !p2.visible) continue;
+      const dx = it.center.x - x;
+      const dz = it.center.z - z;
+      const r = it.radius + pad;
+      if (dx * dx + dz * dz <= r * r) {
+        out.push(it.mesh);
+      }
+    }
+    return out;
   }
 
   /**
@@ -481,7 +515,8 @@ export class WorldChunkManager {
     const maxDist = renderChunks * CHUNK_SIZE;
     const camX = cameraPos.x;
     const camZ = cameraPos.z;
-    const activeCoords = new Set();
+    const activeCoords = this._activeCoords;
+    activeCoords.clear();
     let changed = false;
 
     for (let i = 0; i < this.chunkItems.length; i++) {

@@ -330,6 +330,7 @@ button:focus-visible, input:focus-visible, summary:focus-visible {
   backdrop-filter: blur(14px);
   box-shadow: var(--shadow-panel);
   overflow: hidden;
+  contain: layout style paint;
   transition: transform 0.28s ease, opacity 0.28s ease, height 0.28s ease;
 }
 
@@ -713,7 +714,169 @@ input[type="range"]::-moz-range-thumb {
   font-size: 12px;
   white-space: nowrap;
   overflow: hidden;
+  contain: layout style paint;
   transition: opacity 0.3s ease, transform 0.3s ease;
+}
+
+/* First-Person CityWalk HUD */
+.walk-reticle {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  width: 6px;
+  height: 6px;
+  margin: -3px 0 0 -3px;
+  border-radius: 50%;
+  background: rgba(255, 240, 200, 0.82);
+  box-shadow: 0 0 0 2px rgba(7, 11, 18, 0.45);
+  pointer-events: none;
+  z-index: 25;
+}
+
+.citywalk-compass {
+  position: fixed;
+  top: 66px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 18;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: var(--surface-glass);
+  border: 1px solid var(--border-strong);
+  backdrop-filter: blur(14px);
+  box-shadow: var(--shadow-panel);
+  font-size: 12px;
+  white-space: nowrap;
+  contain: layout style paint;
+  transition: opacity 0.25s ease;
+}
+
+.citywalk-compass[hidden],
+.citywalk-dock[hidden],
+.walk-reticle[hidden] {
+  display: none;
+}
+
+.walk-badge {
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: #0b101a;
+  background: linear-gradient(135deg, #f6d591, #d49a42);
+  padding: 2px 8px;
+  border-radius: 999px;
+}
+
+.walk-metric {
+  font-family: var(--font-mono);
+  color: var(--text-primary);
+  font-size: 11.5px;
+}
+
+.walk-lock-tip {
+  color: var(--accent-cyan);
+  font-size: 11.5px;
+}
+
+.walk-sep {
+  width: 1px;
+  height: 12px;
+  background: var(--border-subtle);
+}
+
+.citywalk-dock {
+  position: fixed;
+  bottom: 56px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 18;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 12px;
+  max-width: min(820px, calc(100vw - 24px));
+  border-radius: var(--radius-md);
+  background: var(--surface-glass);
+  border: 1px solid var(--border-subtle);
+  backdrop-filter: blur(14px);
+  box-shadow: var(--shadow-panel);
+  contain: layout style paint;
+  transition: opacity 0.25s ease;
+}
+
+.walk-controls-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.walk-exit-btn {
+  border-color: rgba(255, 132, 118, 0.4);
+  color: #ffbeb6;
+}
+
+.walk-exit-btn:hover {
+  background: rgba(255, 110, 96, 0.18);
+  color: #fff;
+}
+
+.walk-routes {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  max-width: 100%;
+  overflow-x: auto;
+  padding-bottom: 2px;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(182, 195, 214, 0.35) transparent;
+}
+
+.walk-route-btn {
+  appearance: none;
+  border: 1px solid var(--border-subtle);
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--text-secondary);
+  font-family: inherit;
+  font-size: 11px;
+  padding: 4px 9px;
+  border-radius: 999px;
+  cursor: pointer;
+  white-space: nowrap;
+  flex-shrink: 0;
+  transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+
+.walk-route-btn:hover {
+  background: var(--surface-hover);
+  color: var(--text-primary);
+}
+
+.walk-route-btn.is-active {
+  background: var(--accent-gold-soft);
+  border-color: var(--border-strong);
+  color: #ffe3ad;
+}
+
+body.mode-citywalk #city-canvas {
+  cursor: crosshair;
+}
+
+body.hud-hidden .citywalk-compass,
+body.hud-hidden .citywalk-dock {
+  opacity: 0;
+  pointer-events: none;
+}
+
+@media (max-width: 1180px) {
+  .citywalk-compass {
+    top: 164px;
+  }
 }
 
 .telemetry-item {

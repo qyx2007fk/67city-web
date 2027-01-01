@@ -7,18 +7,27 @@ import { RenderPass } from "three/addons/postprocessing/RenderPass.js";
 import { UnrealBloomPass } from "three/addons/postprocessing/UnrealBloomPass.js";
 import { OutputPass } from "three/addons/postprocessing/OutputPass.js";
 
-import { CityShaderEngine } from "./shaders.js";
-import { CitySkyAtmosphere } from "./sky.js";
-import { WorldChunkManager, CHUNK_SIZE } from "./chunker.js";
+import { CityShaderEngine } from "./shaders.js?v=74e";
+import { CitySkyAtmosphere } from "./sky.js?v=74e";
+import { WorldChunkManager, CHUNK_SIZE } from "./chunker.js?v=74e";
 import {
   loadInstancedTrees,
   loadInstancedVehicles,
   loadInstancedExpansionBlocks,
   loadInstancedTrains,
-} from "./instances.js?v=74b";
+} from "./instances.js?v=74e";
+import { CityWalkController, CITYWALK_SPOTS, WALK_PACES } from "./citywalk.js?v=74e";
 
-const ASSET_VER = "v74c";
+const ASSET_VER = "v74e";
 const withVer = (u) => (u ? `${u}${u.includes("?") ? "&" : "?"}v=${ASSET_VER}` : u);
+
+// Modern Web Guidance: yield to main thread during progressive streaming so UI interactions stay crisp (low INP)
+async function yieldToMain() {
+  if ("scheduler" in window && typeof window.scheduler.yield === "function") {
+    return window.scheduler.yield();
+  }
+  return new Promise((r) => setTimeout(r, 0));
+}
 
 // =========================================================================
 // DOM REFERENCES
@@ -50,14 +59,28 @@ const chkFog = document.getElementById("chk-fog");
 const chkBloom = document.getElementById("chk-bloom");
 const chkChunkGrid = document.getElementById("chk-chunk-grid");
 const chkAutoRd = document.getElementById("chk-auto-rd");
+const chkAutoDpr = document.getElementById("chk-auto-dpr");
 
 const btnModeOrbit = document.getElementById("btn-mode-orbit");
+const btnModeWalk = document.getElementById("btn-mode-walk");
 const btnModeFly = document.getElementById("btn-mode-fly");
 const btnTour = document.getElementById("btn-tour");
 const btnToggleHud = document.getElementById("btn-toggle-hud");
 const btnRestoreHud = document.getElementById("btn-restore-hud");
 const btnOpenHelp = document.getElementById("btn-open-help");
 const helpDialog = document.getElementById("help-dialog");
+
+// CityWalk HUD elements
+const walkReticle = document.getElementById("walk-reticle");
+const walkCompass = document.getElementById("citywalk-compass");
+const walkDock = document.getElementById("citywalk-dock");
+const walkHeadingEl = document.getElementById("walk-heading");
+const walkStepsEl = document.getElementById("walk-steps");
+const walkLockTipEl = document.getElementById("walk-lock-tip");
+const walkRoutesEl = document.getElementById("walk-routes");
+const btnWalkAuto = document.getElementById("btn-walk-auto");
+const btnWalkBob = document.getElementById("btn-walk-bob");
+const btnWalkExit = document.getElementById("btn-walk-exit");
 
 const teleCoords = document.getElementById("tele-coords");
 const teleFocus = document.getElementById("tele-focus");
@@ -75,7 +98,9 @@ const renderer = new THREE.WebGLRenderer({
   powerPreference: "high-performance",
   logarithmicDepthBuffer: false,
 });
-renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
+let targetDprCap = 1.25;
+let activeDpr = Math.min(window.devicePixelRatio || 1, targetDprCap);
+renderer.setPixelRatio(activeDpr);
 renderer.setSize(window.innerWidth, window.innerHeight);
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 1.04;
@@ -122,25 +147,31 @@ dracoLoader.setDecoderPath("./vendor/three/examples/jsm/libs/draco/gltf/");
 const gltfLoader = new GLTFLoader();
 gltfLoader.setDRACOLoader(dracoLoader);
 
-// Atmosphere, Sky & Minecraft-Style 1km World Chunk Manager
+// Atmosphere, Sky, Minecraft-Style World Chunk Manager & First-Person CityWalk Controller
 const sky = new CitySkyAtmosphere(scene, renderer);
 const chunkManager = new WorldChunkManager(scene);
+const cityWalk = new CityWalkController(camera, canvas, chunkManager);
 
 // State
 let shaderEngine = null;
 let sceneManifest = null;
 const layerGroups = new Map();     // groupKey -> { group: THREE.Group, label, bytes, defaultVisible, checkbox }
 const modelObjects = new Map();    // modelId -> THREE.Object3D
-const lodControllers = [];         // Spatial LOD systems with updateLOD(cameraPos, renderDist)
+const lodControllers = [];         // Spatial LOD systems with updateLOD(cameraPos, renderDist, isWalkMode)
 let currentNightFactor = 0.0;
 let bloomUserStrength = 0.36;
 let bloomEnabled = true;
 let renderChunks = 8;              // Minecraft-style Render Distance in 1km chunks (2..32)
+let preWalkRenderChunks = 8;       // Restored cleanly when exiting CityWalk
+let preWalkDrawerState = { left: false, right: false };
 let renderDistanceMeters = renderChunks * CHUNK_SIZE;
-let navMode = "orbit"; // "orbit" | "fly"
+let navMode = "orbit"; // "orbit" | "walk" | "fly"
 let flySpeed = 450;
 let activeCategory = "全部";
 let activeViewpointId = "cbd_twintowers";
+let isTabHidden = document.hidden;
+let rafId = 0;
+let lastAutoDprAdjust = 0;
 
 // Smooth camera + atmosphere transition state
 let camAnim = null;
@@ -246,25 +277,134 @@ function flyToViewpoint(vp, durationSec = 1.8) {
   };
 }
 
+function syncCityWalkUI() {
+  const isWalk = navMode === "walk";
+  document.body.classList.toggle("mode-citywalk", isWalk);
+  walkCompass.hidden = !isWalk;
+  walkDock.hidden = !isWalk;
+  walkReticle.hidden = !(isWalk && cityWalk.pointerLocked);
+
+  if (!isWalk) return;
+  walkLockTipEl.textContent = cityWalk.pointerLocked
+    ? "视角已锁定 · 按 ESC 释放鼠标"
+    : "点击画面锁定视角 · 或拖拽环顾";
+  btnWalkAuto.setAttribute("aria-pressed", String(cityWalk.autoWalk));
+  btnWalkAuto.textContent = cityWalk.autoWalk ? "■ 停止自动漫步" : "▶ 自动漫步";
+  btnWalkBob.setAttribute("aria-pressed", String(cityWalk.bobEnabled));
+  document.querySelectorAll("[data-walk-pace]").forEach((b) => {
+    b.classList.toggle("is-active", Number(b.dataset.walkPace) === cityWalk.paceIndex);
+  });
+  walkRoutesEl.querySelectorAll(".walk-route-btn").forEach((b) => {
+    b.classList.toggle("is-active", b.dataset.spotId === cityWalk.currentSpotId);
+  });
+  teleFocus.textContent = `CityWalk · ${cityWalk.currentSpotTitle}`;
+}
+
+cityWalk.onStateChange = syncCityWalkUI;
+
+// Build 8 CityWalk Street Route Teleport Buttons
+for (const spot of CITYWALK_SPOTS) {
+  const btn = document.createElement("button");
+  btn.type = "button";
+  btn.className = "walk-route-btn" + (spot.id === cityWalk.currentSpotId ? " is-active" : "");
+  btn.dataset.spotId = spot.id;
+  btn.title = spot.desc;
+  btn.textContent = spot.title.split(" · ")[0];
+  btn.addEventListener("click", () => {
+    if (navMode !== "walk") setNavMode("walk");
+    cityWalk.teleportToSpot(spot);
+    updateDynamicCameraClipAndLOD();
+    sky.markShadowsDirty();
+  });
+  walkRoutesEl.append(btn);
+}
+
 function setNavMode(mode) {
+  const prevMode = navMode;
+  if (prevMode === mode) return;
   navMode = mode;
+  camAnim = null;
+
+  const isOrbit = mode === "orbit";
+  const isWalk = mode === "walk";
   const isFly = mode === "fly";
-  controls.enabled = !isFly;
-  btnModeOrbit.classList.toggle("is-active", !isFly);
-  btnModeOrbit.setAttribute("aria-pressed", String(!isFly));
+
+  if (prevMode === "walk" && !isWalk) {
+    cityWalk.exit();
+    // Restore aerial FOV, render distance & side drawers cleanly
+    camera.fov = 46;
+    camera.updateProjectionMatrix();
+    applyRenderChunks(preWalkRenderChunks, true);
+    const dl = document.getElementById("drawer-left");
+    const dr = document.getElementById("drawer-right");
+    if (dl && !preWalkDrawerState.left) {
+      dl.classList.remove("is-collapsed");
+      const b = document.querySelector('[data-collapse="drawer-left"]');
+      if (b) b.textContent = "−";
+    }
+    if (dr && !preWalkDrawerState.right) {
+      dr.classList.remove("is-collapsed");
+      const b = document.querySelector('[data-collapse="drawer-right"]');
+      if (b) b.textContent = "−";
+    }
+  }
+
+  controls.enabled = isOrbit;
+  btnModeOrbit.classList.toggle("is-active", isOrbit);
+  btnModeOrbit.setAttribute("aria-pressed", String(isOrbit));
+  btnModeWalk.classList.toggle("is-active", isWalk);
+  btnModeWalk.setAttribute("aria-pressed", String(isWalk));
   btnModeFly.classList.toggle("is-active", isFly);
   btnModeFly.setAttribute("aria-pressed", String(isFly));
 
-  if (isFly) {
+  if (isWalk) {
+    preWalkRenderChunks = renderChunks;
+    const dl = document.getElementById("drawer-left");
+    const dr = document.getElementById("drawer-right");
+    preWalkDrawerState = {
+      left: dl ? dl.classList.contains("is-collapsed") : false,
+      right: dr ? dr.classList.contains("is-collapsed") : false,
+    };
+    // Collapse side drawers automatically for wide immersive street-level CityWalk!
+    if (dl) {
+      dl.classList.add("is-collapsed");
+      const b = document.querySelector('[data-collapse="drawer-left"]');
+      if (b) b.textContent = "+";
+    }
+    if (dr) {
+      dr.classList.add("is-collapsed");
+      const b = document.querySelector('[data-collapse="drawer-right"]');
+      if (b) b.textContent = "+";
+    }
+    // Human wide-angle street FOV (62 deg) + tight 5km street render distance for silky 60 FPS!
+    camera.fov = 62;
+    camera.near = 0.25;
+    camera.updateProjectionMatrix();
+    if (renderChunks > 5) applyRenderChunks(5, true);
+
+    const dropAtCurrent = camera.position.y < 110;
+    cityWalk.enter(dropAtCurrent, camera.position);
+    teleHint.textContent = "WASD 行走 · Shift 慢跑 · Space 跳跃 · C 蹲姿 · R 自动漫步 · 滚轮调速 · 点击锁视角";
+  } else if (isFly) {
     flyEuler.setFromQuaternion(camera.quaternion, "YXZ");
-    teleHint.textContent = "WASD 飞行 · Q/E 升降 · 按住左键转向 · Shift 3倍加速 · 按 F 返回轨道";
+    teleHint.textContent = "WASD 飞行 · Q/E 升降 · 按住左键转向 · Shift 3倍加速 · 按 V 切步行 · 按 F 返回轨道";
   } else {
-    // Place Orbit target cleanly in front of current camera direction
     const forward = new THREE.Vector3(0, 0, -1).applyQuaternion(camera.quaternion);
-    controls.target.copy(camera.position).addScaledVector(forward, 380);
+    if (prevMode === "walk") {
+      // Lift smoothly to pleasant low aerial orbit when exiting CityWalk
+      camera.position.y += 42;
+      controls.target.copy(camera.position).addScaledVector(forward, 160);
+      controls.target.y = Math.max(2, camera.position.y - 38);
+    } else {
+      controls.target.copy(camera.position).addScaledVector(forward, 380);
+    }
     controls.update();
-    teleHint.textContent = "左键旋转 · 右键平移 · 滚轮缩放 · 双击建筑聚焦 · 按 F 切换飞行";
+    teleHint.textContent = "左键旋转 · 右键平移 · 滚轮缩放 · 双击聚焦 · 按 V 体验 CityWalk · 按 F 飞行";
   }
+
+  syncCityWalkUI();
+  updateDynamicCameraClipAndLOD();
+  sky.markShadowsDirty();
 }
 
 function setRenderMode(mode) {
@@ -393,7 +533,7 @@ function renderViewpointList(viewpoints) {
     btn.append(title, meta);
     btn.addEventListener("click", () => {
       stopTour();
-      if (navMode === "fly") setNavMode("orbit");
+      if (navMode !== "orbit") setNavMode("orbit");
       flyToViewpoint(vp, 1.8);
     });
     li.append(btn);
@@ -432,7 +572,7 @@ function startTour() {
   tourTimer = 0;
   btnTour.setAttribute("aria-pressed", "true");
   btnTour.textContent = "■ 停止巡航";
-  if (navMode === "fly") setNavMode("orbit");
+  if (navMode !== "orbit") setNavMode("orbit");
   const vp = sceneManifest.viewpoints.find((v) => v.id === TOUR_IDS[tourIndex % TOUR_IDS.length]);
   if (vp) flyToViewpoint(vp, 2.4);
 }
@@ -451,7 +591,7 @@ const raycaster = new THREE.Raycaster();
 const ndc = new THREE.Vector2();
 
 canvas.addEventListener("dblclick", (ev) => {
-  if (navMode === "fly") return;
+  if (navMode !== "orbit") return;
   stopTour();
   const rect = canvas.getBoundingClientRect();
   ndc.x = ((ev.clientX - rect.left) / rect.width) * 2 - 1;
@@ -496,9 +636,19 @@ window.addEventListener("keydown", (e) => {
   const k = e.key.toLowerCase();
   pressedKeys.add(k);
 
-  if (k === "f") {
+  if (k === "v") {
+    stopTour();
+    setNavMode(navMode === "walk" ? "orbit" : "walk");
+  } else if (k === "f") {
     stopTour();
     setNavMode(navMode === "fly" ? "orbit" : "fly");
+  } else if (navMode === "walk" && k === " ") {
+    e.preventDefault();
+    cityWalk.jump();
+  } else if (navMode === "walk" && k === "r") {
+    cityWalk.toggleAutoWalk();
+  } else if (navMode === "walk" && k >= "1" && k <= "4") {
+    cityWalk.setPace(Number(k) - 1);
   } else if (k === "n") {
     applyNightFactor(currentNightFactor > 0.5 ? 0.0 : 1.0);
   } else if (k === "h") {
@@ -560,9 +710,17 @@ function toggleHud() {
 btnToggleHud.addEventListener("click", toggleHud);
 btnRestoreHud.addEventListener("click", toggleHud);
 btnModeOrbit.addEventListener("click", () => { stopTour(); setNavMode("orbit"); });
+btnModeWalk.addEventListener("click", () => { stopTour(); setNavMode("walk"); });
 btnModeFly.addEventListener("click", () => { stopTour(); setNavMode("fly"); });
 btnTour.addEventListener("click", () => (tourActive ? stopTour() : startTour()));
 btnOpenHelp.addEventListener("click", () => helpDialog.showModal());
+
+btnWalkAuto.addEventListener("click", () => cityWalk.toggleAutoWalk());
+btnWalkBob.addEventListener("click", () => cityWalk.toggleBob());
+btnWalkExit.addEventListener("click", () => setNavMode("orbit"));
+document.querySelectorAll("[data-walk-pace]").forEach((btn) => {
+  btn.addEventListener("click", () => cityWalk.setPace(Number(btn.dataset.walkPace)));
+});
 
 document.querySelectorAll("[data-collapse]").forEach((btn) => {
   btn.addEventListener("click", () => {
@@ -595,14 +753,27 @@ document.querySelectorAll("[data-render-mode]").forEach((btn) => {
   btn.addEventListener("click", () => setRenderMode(btn.dataset.renderMode));
 });
 
+function setActivePixelRatio(val) {
+  const clamped = Math.max(0.75, Math.min(window.devicePixelRatio || 1, val));
+  if (Math.abs(clamped - activeDpr) < 0.04) return;
+  activeDpr = clamped;
+  renderer.setPixelRatio(activeDpr);
+  composer.setPixelRatio(activeDpr);
+}
+
 document.querySelectorAll("[data-dpr]").forEach((btn) => {
   btn.addEventListener("click", () => {
-    const dpr = Math.min(window.devicePixelRatio || 1, Number(btn.dataset.dpr));
-    renderer.setPixelRatio(dpr);
-    composer.setPixelRatio(dpr);
+    targetDprCap = Number(btn.dataset.dpr);
+    setActivePixelRatio(targetDprCap);
     document.querySelectorAll("[data-dpr]").forEach((b) => b.classList.toggle("is-active", b === btn));
   });
 });
+
+if (chkAutoDpr) {
+  chkAutoDpr.addEventListener("change", () => {
+    if (!chkAutoDpr.checked) setActivePixelRatio(targetDprCap);
+  });
+}
 
 sliderNight.addEventListener("input", () => {
   camAnim = null;
@@ -769,8 +940,9 @@ async function bootCity() {
     // Reveal the 3D city immediately once CBD & Terrain are live!
     loadingOverlay.classList.add("is-hidden");
 
-    // Phase 2 (Background Streaming): Load all remaining city modules smoothly
+    // Phase 2 (Background Streaming): Load remaining modules with main-thread yield to prevent frame hitches!
     for (const [id, spec] of rest) {
+      await yieldToMain();
       await loadSingleModule(id, spec, updateProgress);
     }
 
@@ -856,32 +1028,48 @@ let lodFrameCounter = 0;
 const tmpFwd = new THREE.Vector3();
 const tmpRight = new THREE.Vector3();
 const tmpFocus = new THREE.Vector3();
+const _tourUpAxis = new THREE.Vector3(0, 1, 0);
+
+// Modern Web Guidance: Pause WebGL animation loop when tab is backgrounded to save GPU/battery
+document.addEventListener("visibilitychange", () => {
+  isTabHidden = document.hidden;
+  if (isTabHidden) {
+    if (rafId) { cancelAnimationFrame(rafId); rafId = 0; }
+  } else {
+    clock.getDelta(); // flush elapsed pause gap
+    if (!rafId) rafId = requestAnimationFrame(animate);
+  }
+});
 
 function updateDynamicCameraClipAndLOD() {
-  // Altitude-adaptive near plane + Render-Distance-linked far plane (Minecraft style!)
+  const isWalk = navMode === "walk";
+  // Tight 0.25m near plane in CityWalk so railings/trees never clip; altitude-adaptive near plane in Orbit/Fly!
   const alt = Math.max(4, camera.position.y);
-  const desiredNear = THREE.MathUtils.clamp(alt * 0.016, 1.5, 42.0);
-  const desiredFar = THREE.MathUtils.clamp(renderDistanceMeters * 1.35 + alt * 2.5, 4800, 62000);
-  if (Math.abs(camera.near - desiredNear) > 0.35 || Math.abs(camera.far - desiredFar) > 250) {
+  const desiredNear = isWalk ? 0.25 : THREE.MathUtils.clamp(alt * 0.016, 1.5, 42.0);
+  const desiredFar = isWalk
+    ? Math.max(4200, renderDistanceMeters * 1.25)
+    : THREE.MathUtils.clamp(renderDistanceMeters * 1.35 + alt * 2.5, 4800, 62000);
+  if (Math.abs(camera.near - desiredNear) > (isWalk ? 0.05 : 0.35) || Math.abs(camera.far - desiredFar) > 250) {
     camera.near = desiredNear;
     camera.far = desiredFar;
     camera.updateProjectionMatrix();
   }
 
-  // Update 1km-stepped Minecraft static world chunks (refresh shadow cache if visibility changed)
+  // Update spatial world chunks (refresh shadow cache if visibility changed)
   if (chunkManager.update(camera.position, renderChunks)) {
     sky.markShadowsDirty();
   }
 
   // Update spatial LOD tiers (trees, expansion blocks, vehicles, trains)
   for (let i = 0; i < lodControllers.length; i++) {
-    lodControllers[i].updateLOD(camera.position, renderDistanceMeters);
+    lodControllers[i].updateLOD(camera.position, renderDistanceMeters, isWalk);
   }
 }
 
 function animate() {
-  requestAnimationFrame(animate);
-  const dt = Math.min(clock.getDelta(), 0.1);
+  if (isTabHidden) { rafId = 0; return; }
+  rafId = requestAnimationFrame(animate);
+  const dt = Math.min(clock.getDelta(), 0.08);
   const elapsed = clock.elapsedTime;
 
   // Smooth Camera + Lighting Fly-To Animation
@@ -906,7 +1094,7 @@ function animate() {
   if (tourActive && !camAnim && sceneManifest) {
     tourTimer += dt;
     const offset = camera.position.clone().sub(controls.target);
-    offset.applyAxisAngle(new THREE.Vector3(0, 1, 0), dt * 0.085);
+    offset.applyAxisAngle(_tourUpAxis, dt * 0.085);
     camera.position.copy(controls.target).add(offset);
 
     if (tourTimer > 6.5) {
@@ -917,8 +1105,13 @@ function animate() {
     }
   }
 
-  // Controls Update
-  if (navMode === "fly") {
+  // Controls Update (CityWalk / Free Fly / Orbit)
+  const isWalk = navMode === "walk";
+  if (isWalk) {
+    cityWalk.update(dt, pressedKeys);
+    camera.getWorldDirection(tmpFwd);
+    tmpFocus.copy(camera.position).addScaledVector(tmpFwd, 45);
+  } else if (navMode === "fly") {
     const boost = pressedKeys.has("shift") ? 3.2 : 1.0;
     const dist = flySpeed * boost * dt;
     camera.getWorldDirection(tmpFwd);
@@ -943,7 +1136,7 @@ function animate() {
 
   // Update Shaders, Sky Scattering, Horizon Fog & Camera-Tracked Shadow Frustum
   if (shaderEngine) shaderEngine.update(elapsed);
-  sky.update(elapsed, camera, tmpFocus, renderDistanceMeters);
+  sky.update(elapsed, camera, tmpFocus, renderDistanceMeters, isWalk);
 
   // Render Frame (direct native render in bright daylight; composer+bloom only when dusk/night glow is active!)
   renderer.info.reset();
@@ -955,18 +1148,35 @@ function animate() {
   const frameCalls = renderer.info.render.calls;
   const frameTris = renderer.info.render.triangles;
 
-  // Telemetry & FPS Counter (throttled to ~4 Hz)
+  // Telemetry, CityWalk Compass/Steps & Smart Adaptive DPR (throttled to ~3 Hz)
   fpsFrames++;
   fpsAccum += dt;
   if (fpsAccum >= 0.35) {
     const fps = Math.round(fpsFrames / fpsAccum);
     teleFps.textContent = `${fps} FPS`;
-    // Display coordinates in Blender city-map meters (X, North Y = -Z, Altitude H = Y)
     const bx = Math.round(camera.position.x);
     const by = Math.round(-camera.position.z);
-    const bh = Math.round(camera.position.y);
+    const bh = isWalk ? (camera.position.y).toFixed(1) : Math.round(camera.position.y);
     teleCoords.textContent = `X ${bx}m · Y ${by}m · H ${bh}m`;
-    perfDetail.textContent = `区块: ${chunkManager.activeChunkCount}/${chunkManager.totalChunkCount} · Calls: ${frameCalls} · Tris: ${(frameTris / 1000).toFixed(0)}k`;
+    perfDetail.textContent = `区块: ${chunkManager.activeChunkCount}/${chunkManager.totalChunkCount} · Calls: ${frameCalls} · Tris: ${(frameTris / 1000).toFixed(0)}k · DPR ${activeDpr.toFixed(2)}x`;
+
+    if (isWalk) {
+      walkHeadingEl.textContent = `${cityWalk.getCompassLabel()} · ${cityWalk.getHeadingDegrees()}°`;
+      walkStepsEl.textContent = `${cityWalk.steps.toLocaleString()} 步 · ${(cityWalk.distanceMeters / 1000).toFixed(2)} km`;
+    }
+
+    // Smart Adaptive DPR ("智能稳帧"): gently lowers pixel ratio under heavy GPU load, restores when smooth!
+    if (chkAutoDpr && chkAutoDpr.checked && elapsed - lastAutoDprAdjust > 1.2) {
+      const targetCap = Math.min(window.devicePixelRatio || 1, targetDprCap);
+      if (fps < 26 && activeDpr > 0.85) {
+        setActivePixelRatio(Math.max(0.85, activeDpr - 0.15));
+        lastAutoDprAdjust = elapsed;
+      } else if (fps >= 46 && activeDpr < targetCap - 0.04) {
+        setActivePixelRatio(Math.min(targetCap, activeDpr + 0.1));
+        lastAutoDprAdjust = elapsed;
+      }
+    }
+
     fpsFrames = 0;
     fpsAccum = 0;
   }
@@ -988,10 +1198,23 @@ window.__CITY67__ = {
   camera,
   controls,
   chunkManager,
+  cityWalk,
+  setNavMode,
+  walkSpot: (id) => {
+    const s = CITYWALK_SPOTS.find((x) => x.id === id);
+    if (!s) return;
+    if (navMode !== "walk") setNavMode("walk");
+    cityWalk.teleportToSpot(s);
+    updateDynamicCameraClipAndLOD();
+    sky.markShadowsDirty();
+  },
   setRenderChunks: (c) => applyRenderChunks(c, true),
   flyTo: (id) => {
     const vp = sceneManifest?.viewpoints?.find((v) => v.id === id);
-    if (vp) flyToViewpoint(vp, 0.2);
+    if (vp) {
+      if (navMode !== "orbit") setNavMode("orbit");
+      flyToViewpoint(vp, 0.2);
+    }
   },
   setNight: (v) => applyNightFactor(v, true),
   setMode: (m) => setRenderMode(m),
