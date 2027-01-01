@@ -17,7 +17,7 @@ import {
   loadInstancedTrains,
 } from "./instances.js?v=74b";
 
-const ASSET_VER = "v74b";
+const ASSET_VER = "v74c";
 const withVer = (u) => (u ? `${u}${u.includes("?") ? "&" : "?"}v=${ASSET_VER}` : u);
 
 // =========================================================================
