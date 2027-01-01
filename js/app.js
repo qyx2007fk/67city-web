@@ -15,7 +15,10 @@ import {
   loadInstancedVehicles,
   loadInstancedExpansionBlocks,
   loadInstancedTrains,
-} from "./instances.js";
+} from "./instances.js?v=74b";
+
+const ASSET_VER = "v74b";
+const withVer = (u) => (u ? `${u}${u.includes("?") ? "&" : "?"}v=${ASSET_VER}` : u);
 
 // =========================================================================
 // DOM REFERENCES
@@ -680,9 +683,20 @@ async function bootCity() {
   try {
     loadingStatus.textContent = "读取 67city V7.4 场景与材质清单...";
     const [sceneData, matsData] = await Promise.all([
-      fetch("assets/scene_manifest.json").then((r) => r.json()),
-      fetch("assets/materials_manifest.json").then((r) => r.json()),
+      fetch(withVer("assets/scene_manifest.json")).then((r) => r.json()),
+      fetch(withVer("assets/materials_manifest.json")).then((r) => r.json()),
     ]);
+    // Stamp cache-busting query token onto all model/instance URLs so users never hit stale GitHub Pages CDN caches!
+    for (const m of Object.values(sceneData.models || {})) {
+      if (m.url) m.url = withVer(m.url);
+      if (m.protoUrl) m.protoUrl = withVer(m.protoUrl);
+      if (m.binUrl) m.binUrl = withVer(m.binUrl);
+      if (m.jsonUrl) m.jsonUrl = withVer(m.jsonUrl);
+    }
+    for (const inst of Object.values(sceneData.instances || {})) {
+      if (inst.binUrl) inst.binUrl = withVer(inst.binUrl);
+      if (inst.protoUrl) inst.protoUrl = withVer(inst.protoUrl);
+    }
     sceneManifest = sceneData;
     bootProgress.value = 12;
 
